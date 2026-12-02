@@ -2,7 +2,7 @@
 // denominator; mastery is recency-weighted and smoothed so one lucky answer
 // does not read as 100%.
 import { useMemo } from 'react';
-import { DOMAINS, OBJECTIVE_BY_ID } from '../lib/blueprint';
+import { DOMAINS, OBJECTIVE_BY_ID, activeVersion, domainWeight } from '../lib/blueprint';
 import { objectiveMastery, readiness } from '../lib/analytics/mastery';
 import { boxCounts, forecast } from '../lib/store/srs';
 import { useHydrated, useStore } from '../lib/store/react';
@@ -16,9 +16,10 @@ export default function ProgressDashboard({ base = '/', poolSizes }: Props) {
   const conf = useStore('confidence');
   const history = useStore('exam:history');
   const sessions = useStore('sessions');
+  const version = activeVersion(useStore('prefs'));
 
-  const mastery = useMemo(() => objectiveMastery(attempts, poolSizes), [attempts, poolSizes]);
-  const r = useMemo(() => readiness(attempts, poolSizes), [attempts, poolSizes]);
+  const mastery = useMemo(() => objectiveMastery(attempts, poolSizes, Date.now(), version), [attempts, poolSizes, version]);
+  const r = useMemo(() => readiness(attempts, poolSizes, Date.now(), version), [attempts, poolSizes, version]);
   const boxes = useMemo(() => boxCounts(srs), [srs]);
   const fc = useMemo(() => (hydrated ? forecast(srs, Date.now(), 7) : []), [srs, hydrated]);
 
@@ -105,7 +106,7 @@ export default function ProgressDashboard({ base = '/', poolSizes }: Props) {
                 {byDomain.map(({ d, n, c }) => (
                   <tr key={d.n}>
                     <td><a href={`${base}domain/${d.n}/`}>D{d.n} · {d.name}</a></td>
-                    <td className="n">{d.weight}%</td>
+                    <td className="n">{domainWeight(d.n, version)}%</td>
                     <td className="n">{c}/{n}</td>
                     <td className="n">{n ? `${Math.round((c / n) * 100)}%` : '—'}</td>
                   </tr>

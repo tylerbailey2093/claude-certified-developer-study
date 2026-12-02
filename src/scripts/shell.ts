@@ -49,15 +49,18 @@ const menuBtn = document.getElementById('menu-btn');
 const main = document.querySelector('.main') as HTMLElement | null;
 const mobile = window.matchMedia('(max-width: 940px)');
 
+const tabMore = document.getElementById('tab-more');
 function setNav(open: boolean) {
   document.body.classList.toggle('nav-open', open);
   menuBtn?.setAttribute('aria-expanded', String(open));
+  tabMore?.setAttribute('aria-expanded', String(open));
   if (scrim) scrim.hidden = !open;
   if (main) main.inert = open;
   if (open) (rail?.querySelector('a, button, summary') as HTMLElement | null)?.focus();
   else if (mobile.matches) menuBtn?.focus();
 }
 menuBtn?.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+tabMore?.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
 scrim?.addEventListener('click', () => setNav(false));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.body.classList.contains('nav-open')) setNav(false);
@@ -156,4 +159,30 @@ window.addEventListener('ccdvf:store-error', () => {
   t.textContent = 'Progress could not be saved to this browser (storage full or blocked). Export a backup from Settings.';
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 9000);
+});
+
+// ------------------------------------------------- iPhone install hint --
+// iOS Safari never shows an install prompt, so tell people how, once, on a
+// phone that is not already running the installed app.
+const sheet = document.getElementById('install-sheet');
+const HINT_KEY = 'ccdvf:v2:installHint';
+function hintDismissed(): boolean {
+  try {
+    return localStorage.getItem(HINT_KEY) === 'dismissed';
+  } catch {
+    return true;
+  }
+}
+if (sheet && root.classList.contains('ios') && !root.classList.contains('standalone') && !hintDismissed()) {
+  setTimeout(() => {
+    if (!document.body.classList.contains('exam-running')) sheet.hidden = false;
+  }, 1800);
+}
+document.getElementById('install-close')?.addEventListener('click', () => {
+  if (sheet) sheet.hidden = true;
+  try {
+    localStorage.setItem(HINT_KEY, 'dismissed');
+  } catch {
+    /* private mode: the hint simply returns next visit */
+  }
 });

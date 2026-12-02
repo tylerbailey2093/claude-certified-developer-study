@@ -25,6 +25,7 @@ export type Prefs = {
   motion?: 'auto' | 'on' | 'off';
   codeLang?: 'python' | 'typescript';
   examDate?: string; // YYYY-MM-DD
+  examVersion?: 'auto' | 'v1.0' | 'v1.1';
 };
 
 export type PracticeSession = {

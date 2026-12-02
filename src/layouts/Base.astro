@@ -9,6 +9,7 @@ import Icon from '../components/Icon.astro';
 import BrandMark from '../components/BrandMark.astro';
 import { DOMAINS } from '../lib/blueprint';
 import SearchPalette from '../islands/SearchPalette.tsx';
+import { SPLASH, splashFile } from '../data/splash';
 
 interface Props {
   title: string;
@@ -42,8 +43,9 @@ const workspace = [
   { seg: 'exam/', label: 'Exam simulator', icon: 'exam' },
   { seg: 'labs/', label: 'Labs', icon: 'labs' },
   { seg: 'progress/', label: 'Progress', icon: 'progress' },
-  { seg: 'strategy/', label: 'Strategy & logistics', icon: 'strategy' },
+  { seg: 'guide/', label: 'Exam guide', icon: 'guide' },
   { seg: 'exam-update/', label: 'Dec 7 exam update', icon: 'strategy' },
+  { seg: 'strategy/', label: 'Strategy & pacing', icon: 'strategy' },
 ];
 const reference = [
   { seg: 'sources/', label: 'Sources', icon: 'sources' },
@@ -54,9 +56,10 @@ const tabs = [
   { seg: '', label: 'Home', icon: 'home' },
   { seg: 'practice/', label: 'Practice', icon: 'practice' },
   { seg: 'exam/', label: 'Exam', icon: 'exam' },
-  { seg: 'labs/', label: 'Labs', icon: 'labs' },
-  { seg: 'search/', label: 'Search', icon: 'search' },
+  { seg: 'guide/', label: 'Guide', icon: 'guide' },
 ];
+// Short page name for the compact mobile app bar.
+const appTitle = crumbs.length ? crumbs[crumbs.length - 1].label : title;
 const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev';
 ---
 <!doctype html>
@@ -67,11 +70,17 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
   <title>{title} · CCDV-F Field Lab</title>
   <meta name="description" content={description} />
   <meta name="theme-color" content="#0B2026" />
+  <meta name="apple-mobile-web-app-title" content="CCDV-F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
   <link rel="icon" type="image/svg+xml" href={`${base}icons/icon.svg`} />
   <link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`} />
   <link rel="manifest" href={`${base}manifest.webmanifest`} />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  {SPLASH.map((s) => (
+    <link rel="apple-touch-startup-image" href={`${base}icons/${splashFile(s)}`} media={`(device-width: ${s.w}px) and (device-height: ${s.h}px) and (-webkit-device-pixel-ratio: ${s.dpr}) and (orientation: portrait)`} />
+  ))}
   <link rel="preload" href={`${base}fonts/dm-sans-latin-wght-normal.woff2`} as="font" type="font/woff2" crossorigin />
   <script is:inline>
     // Theme before first paint: v2 prefs, then the v1 key, then dark.
@@ -84,6 +93,10 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
         t = p.theme || localStorage.getItem('ccdvf:v1:theme') || 'dark';
       } catch (e) {}
       d.dataset.theme = t === 'light' ? 'light' : 'dark';
+      // Installed (home-screen) app and iOS flags drive app-only styling.
+      var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      if (sa) d.classList.add('standalone');
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) d.classList.add('ios');
       if (!navigator.onLine) d.classList.add('is-offline');
     })();
   </script>
@@ -160,6 +173,7 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
         <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-controls="rail" aria-expanded="false">
           <Icon name="menu" />
         </button>
+        <span class="appbar-title" aria-hidden="true">{appTitle}</span>
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href={base}>Home</a>
           {crumbs.map((c) => (
@@ -188,7 +202,7 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
 
       <footer class="sitefoot">
         <p>
-          Original study material written against the CCDV-F Exam Guide v1.0 (July 2026). Every practice item is
+          Original study material written against the CCDV-F Exam Guide v1.0 (July 2026) and v1.1 (effective December 7, 2026). Every practice item is
           original; this site contains no real exam content.
         </p>
         <p>
@@ -204,10 +218,25 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
   <nav class="tabbar" aria-label="Primary">
     {tabs.map((t) => (
       <a href={`${base}${t.seg}`} aria-current={current(t.seg)}>
-        <Icon name={t.icon} />{t.label}
+        <span class="tab-ico"><Icon name={t.icon} /></span>{t.label}
       </a>
     ))}
+    <button type="button" id="tab-more" aria-controls="rail" aria-expanded="false">
+      <span class="tab-ico"><Icon name="more" /></span>More
+    </button>
   </nav>
+
+  <div class="install-sheet" id="install-sheet" role="dialog" aria-modal="false" aria-labelledby="install-title" hidden>
+    <img src={`${base}icons/apple-touch-icon.png`} alt="" width="56" height="56" />
+    <div class="install-body">
+      <p class="install-title" id="install-title">Install CCDV-F Field Lab</p>
+      <p class="install-text">
+        Tap <span class="share-ico" aria-label="Share"><Icon name="share" /></span> <b>Share</b>, then <b>Add to Home Screen</b>.
+        It opens full screen and works in airplane mode.
+      </p>
+    </div>
+    <button type="button" class="icon-btn" id="install-close" aria-label="Dismiss"><Icon name="close" /></button>
+  </div>
 
   <script>
     import '../scripts/lakehouse-grid.ts';

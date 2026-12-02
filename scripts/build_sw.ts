@@ -16,7 +16,7 @@ const { count, size, warnings } = await generateSW({
   globDirectory: path.join(ROOT, 'dist'),
   swDest: path.join(ROOT, 'dist/sw.js'),
   globPatterns: ['**/*.{html,js,css,woff2,json,svg,png,webmanifest,ipynb,txt}', 'pagefind/**/*'],
-  globIgnores: ['sw.js', 'workbox-*.js'],
+  globIgnores: ['sw.js', 'workbox-*.js', 'icons/splash-*'], // launch screens are fetched once, at Add to Home Screen
   modifyURLPrefix: { '': base },
   directoryIndex: 'index.html',
   ignoreURLParametersMatching: [/.*/],

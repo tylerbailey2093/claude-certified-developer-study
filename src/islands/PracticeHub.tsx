@@ -9,7 +9,7 @@ import { loadBank } from '../lib/bank/load';
 import { drawWeighted, filterBank, optionOrder } from '../lib/bank/sampler';
 import { shuffle } from '../lib/bank/shuffle';
 import { isCorrect, type Question } from '../lib/bank/schema';
-import { DOMAINS, OBJECTIVES, OBJECTIVE_BY_ID } from '../lib/blueprint';
+import { DOMAINS, OBJECTIVES, OBJECTIVE_BY_ID, activeVersion } from '../lib/blueprint';
 import { Store } from '../lib/store';
 import { useHydrated, useStore } from '../lib/store/react';
 import { objectiveMastery } from '../lib/analytics/mastery';
@@ -20,7 +20,7 @@ type Conf = 'sure' | 'unsure' | 'guess';
 type Props = { base?: string; preset?: { objective?: string }; };
 
 const MODES: { id: Mode; title: string; blurb: string }[] = [
-  { id: 'weighted', title: 'Exam-weighted mix', blurb: 'Objectives drawn in proportion to blueprint weight.' },
+  { id: 'weighted', title: 'Exam-weighted mix', blurb: 'Objectives drawn in proportion to the weights of your exam version.' },
   { id: 'due', title: 'Due reviews', blurb: 'Spaced-repetition cards that are due now.' },
   { id: 'weak', title: 'Weak spots', blurb: 'Your lowest-mastery objectives, heaviest first.' },
   { id: 'domain', title: 'By domain', blurb: 'Drill one or more domains.' },
@@ -39,6 +39,7 @@ function readParams(): URLSearchParams {
 export default function PracticeHub({ base = '/', preset }: Props) {
   const hydrated = useHydrated();
   const attempts = useStore('attempts');
+  const version = activeVersion(useStore('prefs'));
   const srs = useStore('srs');
   const [bank, setBank] = useState<Question[] | null>(null);
   const [error, setError] = useState('');
@@ -83,7 +84,7 @@ export default function PracticeHub({ base = '/', preset }: Props) {
       case 'weak': {
         const sizes: Record<string, number> = {};
         for (const q of bank) sizes[q.objective] = (sizes[q.objective] ?? 0) + 1;
-        const m = objectiveMastery(attempts, sizes)
+        const m = objectiveMastery(attempts, sizes, Date.now(), version)
           .filter((o) => o.attempts > 0)
           .sort((a, b) => b.weight * (1 - b.mastery) - a.weight * (1 - a.mastery))
           .slice(0, 4)
@@ -93,7 +94,7 @@ export default function PracticeHub({ base = '/', preset }: Props) {
       default:
         return filterBank(bank, diff);
     }
-  }, [bank, mode, domains, objective, difficulty, dueIds, seen, attempts]);
+  }, [bank, mode, domains, objective, difficulty, dueIds, seen, attempts, version]);
 
   const start = useCallback(
     (override?: Question[]) => {
@@ -101,7 +102,7 @@ export default function PracticeHub({ base = '/', preset }: Props) {
       const rng = Math.random;
       let picked: Question[];
       if (override) picked = shuffle(override, rng);
-      else if (mode === 'weighted') picked = drawWeighted(pool, n, { rng, seen });
+      else if (mode === 'weighted') picked = drawWeighted(pool, n, { rng, seen, version });
       else if (mode === 'due') picked = pool.slice(0, n);
       else {
         const unseenFirst = [...shuffle(pool.filter((q) => !seen.has(q.id)), rng), ...shuffle(pool.filter((q) => seen.has(q.id)), rng)];
@@ -118,7 +119,7 @@ export default function PracticeHub({ base = '/', preset }: Props) {
       sessionId.current = `p-${Date.now()}`;
       topRef.current?.scrollIntoView({ block: 'start' });
     },
-    [bank, mode, pool, n, seen]
+    [bank, mode, pool, n, seen, version]
   );
 
   // Deep links like /practice/?mode=due start immediately.

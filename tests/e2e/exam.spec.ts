@@ -4,7 +4,7 @@ test('exam: answers and flags survive reload; timeout grades the real answers', 
   await page.clock.install();
   await page.goto('exam/?seed=12345');
   await page.getByRole('button', { name: /Start/ }).first().click();
-  await expect(page.getByText('Item 1 of 53')).toBeVisible();
+  await expect(page.getByText('Item 1 of 70')).toBeVisible();
 
   // answer three items, flag one
   for (let i = 0; i < 3; i++) {

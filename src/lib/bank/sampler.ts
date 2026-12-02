@@ -7,7 +7,7 @@
 // of mocks instead of always or never. Within an objective, unseen items are
 // preferred and harder items are slightly over-weighted, because candidates
 // report the live exam is harder than practice material.
-import { DOMAINS, MOCK_COMPOSITION, MOCK_COMPOSITION_V11 } from '../blueprint';
+import { DOMAINS, MOCK_COMPOSITION, MOCK_COMPOSITION_V11, objectiveWeight, type GuideVersion } from '../blueprint';
 import { isExamEligible, isDrawable, type Question } from './schema';
 import { shuffle, type Rng } from './shuffle';
 
@@ -18,6 +18,8 @@ export type DrawOptions = {
   rng: Rng;
   /** Question ids the user has already attempted; preferred less. */
   seen?: Set<string>;
+  /** Guide version whose weights drive exam-weighted practice. */
+  version?: GuideVersion;
 };
 
 /** Weighted sample without replacement (Efraimidis-Spirakis A-Res). */
@@ -56,7 +58,7 @@ export function allocate(n: number, weights: number[], rng: Rng): number[] {
   return alloc;
 }
 
-export type GuideVersion = 'v1.0' | 'v1.1';
+export type { GuideVersion };
 
 export function drawExam(bank: Question[], opts: DrawOptions, total = 53, version: GuideVersion = 'v1.0'): Question[] {
   const { rng, seen = new Set() } = opts;
@@ -152,7 +154,8 @@ export function filterBank(bank: Question[], f: PracticeFilter, seen: Set<string
 export function drawWeighted(bank: Question[], n: number, opts: DrawOptions): Question[] {
   const { rng, seen = new Set() } = opts;
   const pool = bank.filter(isDrawable);
-  const objWeight = new Map(DOMAINS.flatMap((d) => d.objectives.map((o) => [o.id, o.weight] as const)));
+  const version = opts.version ?? 'v1.0';
+  const objWeight = new Map(DOMAINS.flatMap((d) => d.objectives.map((o) => [o.id, objectiveWeight(o.id, version)] as const)));
   const counts = new Map<string, number>();
   for (const q of pool) counts.set(q.objective, (counts.get(q.objective) ?? 0) + 1);
   // Per-item weight = objective weight / items in that objective, so each

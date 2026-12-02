@@ -206,7 +206,7 @@ The trade is money for throughput:
 | Batch API, Priority Tier | Not available |
 
 <PostGuide title="Post-guide detail: fast mode availability and price">
-As of 2026-10-06 fast mode is a research preview (access by request) on Claude Opus 5.5, Opus 5 and Opus 4.8, on the Claude API and Managed Agents only, not Amazon Bedrock, Google Cloud, Microsoft Foundry or Claude Platform on AWS. Opus 5.5 fast mode is $8 / $40 per MTok against $4 / $20 standard. On Opus 4.7 `speed: "fast"` errors; on Opus 4.6 it silently runs at standard speed and reports `usage.speed: "standard"`. [Certain on the fast mode page today; model list and prices drift.]
+As of 2026-12-02 fast mode runs on Fable 5.2 and Mythos 5.2 ($16 / $80), Opus 5.5 (generally available since 2026-10-15) and Opus 5 (research preview); Opus 4.8 fast mode was removed on 2026-11-30, so `speed: "fast"` now errors there. It is on the Claude API and Managed Agents only, not Amazon Bedrock, Google Cloud, Microsoft Foundry or Claude Platform on AWS. Opus 5.5 fast mode is $8 / $40 per MTok against $4 / $20 standard. On Opus 4.7 `speed: "fast"` errors; on Opus 4.6 it silently runs at standard speed and reports `usage.speed: "standard"`. [Certain on the fast mode page today; model list and prices drift.]
 </PostGuide>
 
 **Exam angle:** the cue is "same quality" plus "responses take too long to finish" plus "willing to pay more". Distractors: a smaller model (changes quality), lower effort (changes behaviour), streaming (improves perceived latency, not throughput), and the Batch API (slower, cheaper, and incompatible).
