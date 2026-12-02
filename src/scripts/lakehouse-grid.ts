@@ -42,9 +42,9 @@ const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 
 function readPrefsMotion(): string {
   try {
     const raw = localStorage.getItem('ccdvf:v2:prefs');
-    return raw ? (JSON.parse(raw).motion ?? 'auto') : 'auto';
+    return raw ? (JSON.parse(raw).motion ?? 'off') : 'off';
   } catch {
-    return 'auto';
+    return 'off';
   }
 }
 
@@ -82,7 +82,7 @@ export function startGrid(canvas: HTMLCanvasElement): void {
     return m === 'dim' || m === 'off' ? m : 'full';
   };
   const animated = () =>
-    !reduced.matches && !saveData && readPrefsMotion() !== 'off' && mode() !== 'off' && degradeLevel < 2;
+    !reduced.matches && !saveData && readPrefsMotion() === 'on' && mode() !== 'off' && degradeLevel < 2;
 
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
@@ -349,5 +349,17 @@ export function startGrid(canvas: HTMLCanvasElement): void {
   void lastT;
 }
 
+// The background is opt-in (Settings): a calm, still page by default. The
+// canvas is hidden and never started unless the reader turns it on.
 const el = document.getElementById('lakehouse-grid');
-if (el instanceof HTMLCanvasElement) startGrid(el);
+let started = false;
+function applyMotionPref() {
+  const on = readPrefsMotion() === 'on';
+  document.documentElement.classList.toggle('grid-on', on);
+  if (on && !started && el instanceof HTMLCanvasElement) {
+    started = true;
+    startGrid(el);
+  }
+}
+applyMotionPref();
+window.addEventListener('ccdvf:store', applyMotionPref);

@@ -17,11 +17,15 @@ test('practice: answer, see rationale, attempt is logged, summary appears', asyn
   expect(attempts).toBe(5);
 });
 
-test('objective page tabs deep-link and embed practice', async ({ page }) => {
+test('lesson page reads top to bottom, embeds practice, and can be marked complete', async ({ page }) => {
   await page.goto('objective/claude-application-design/#practice');
-  await expect(page.locator('#panel-practice')).toBeVisible();
-  await expect(page.locator('#panel-learn')).toBeHidden();
-  await page.getByRole('tab', { name: /Learn/ }).click();
-  await expect(page.locator('#panel-learn')).toBeVisible();
-  expect(page.url()).toContain('#learn');
+  await expect(page.locator('#practice')).toBeVisible();
+  await expect(page.locator('article.lesson-body')).toBeVisible();
+  await expect(page.getByRole('heading', { name: "What you'll learn" })).toBeVisible();
+  await page.getByRole('button', { name: 'Mark lesson complete' }).click();
+  await expect(page.getByRole('button', { name: /Completed/ })).toBeVisible();
+  const done = await page.evaluate(() => JSON.parse(localStorage.getItem('ccdvf:v2:lessons') || '{}'));
+  expect(Object.keys(done)).toContain('claude-application-design');
+  await page.goto('learn/');
+  await expect(page.locator('a.lesson-row[data-lesson="claude-application-design"][data-done]')).toBeVisible();
 });

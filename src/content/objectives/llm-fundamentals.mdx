@@ -35,8 +35,8 @@ traps:
     cue: "Stem says output 'must be identical every run' and one option is a sampling setting. That option is the distractor."
   - name: "Few-shot lives in two domains"
     looksRight: "Few-shot is a prompting technique, so it must be scored only under Prompt Engineering."
-    failsBecause: "The guide lists the zero/single/multi-shot taxonomy under D5 LLM Fundamentals and few-shot examples under D6 Prompt Engineering. What the terms mean and why examples help is here; how to build and place them is D6."
-    cue: "Stem asks which technique a prompt uses, or what adding examples changes. That is the taxonomy, D5 framing."
+    failsBecause: "The guide lists the zero/single/multi-shot taxonomy under LLM Fundamentals and few-shot examples under Prompt Engineering. What the terms mean and why examples help is here; how to build and place them is Prompt Engineering."
+    cue: "Stem asks which technique a prompt uses, or what adding examples changes. That is the taxonomy, LLM Fundamentals framing."
   - name: "Effort is not a token budget"
     looksRight: "Effort replaced budget_tokens, so effort low must cap thinking at some small number of tokens."
     failsBecause: "Effort is a behavioural signal that shapes all output (text, tool calls, thinking). Claude still thinks on hard problems at low effort. The only hard cap is max_tokens."
@@ -292,7 +292,7 @@ Anthropic calls examples one of the most reliable ways to steer format, tone and
 
 Every example costs input tokens on every call (keep them in a stable, cacheable prefix), and near-duplicates teach accidental surface patterns. A single example is the most prone to being copied, because there is nothing to contrast it with. [Guessing]
 
-The guide lists this taxonomy here and "few-shot examples" under D6 Prompt Engineering. Naming the technique and saying why examples help is this objective; constructing, diversifying and placing them is <ObjLink id="prompt-engineering" />.
+The guide lists this taxonomy here and "few-shot examples" under Prompt Engineering. Naming the technique and saying why examples help is this objective; constructing, diversifying and placing them is <ObjLink id="prompt-engineering" />.
 
 **Exam angle:** "outputs inconsistent in format despite clear instructions" points to adding diverse examples. Distractors: lowering temperature, raising effort, switching to a larger model.
 
@@ -756,5 +756,5 @@ No. Effort is a behavioural signal, not a token cap, and Claude still thinks on 
 </Recall>
 
 <Recall q="A classifier labels correctly but returns inconsistent formats. Which shot style fixes it, and which domain covers building the examples?">
-Multi-shot: 3 to 5 relevant, diverse examples wrapped in example tags. Naming the technique is D5 LLM Fundamentals; constructing and placing the examples is D6 Prompt Engineering.
+Multi-shot: 3 to 5 relevant, diverse examples wrapped in example tags. Naming the technique is LLM Fundamentals; constructing and placing the examples is Prompt Engineering.
 </Recall>

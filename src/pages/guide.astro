@@ -5,22 +5,20 @@ import { V11_EFFECTIVE } from '../lib/blueprint';
 
 const base = import.meta.env.BASE_URL;
 const sections = [
-  ['at-a-glance', 'At a glance'],
-  ['weights', 'Weights'],
-  ['items', 'Items & pacing'],
-  ['register', 'Register'],
+  ['at-a-glance', 'In brief'],
+  ['weights', 'What it covers'],
+  ['items', 'Questions'],
+  ['register', 'Booking'],
   ['exam-day', 'Exam day'],
-  ['after', 'Results & renewal'],
-  ['family', 'Cert family'],
+  ['after', 'After'],
   ['news', "What's new"],
   ['faq', 'FAQ'],
 ];
 ---
-<Base title="Exam guide" crumbs={[{ label: 'Exam guide' }]} grid="dim">
+<Base title="About the exam" crumbs={[{ label: 'About the exam' }]} narrow>
   <header class="page-head">
-    <p class="eyebrow">CCDV-F · official guide, current and Dec 7 editions</p>
-    <h1>Exam guide</h1>
-    <p class="lede">Everything about the exam itself: format, weights, registration, exam-day rules, retakes, renewal and the latest changes. Study content lives in the domains.</p>
+    <h1>About the exam</h1>
+    <p class="lede">How the exam works, how to book it, what happens on the day, and what changed recently.</p>
     <p class="guide-switch faint" data-switch={V11_EFFECTIVE}></p>
   </header>
   <nav class="jump" aria-label="Sections">
@@ -34,7 +32,7 @@ const sections = [
     const el = document.querySelector<HTMLElement>('[data-switch]');
     if (el) {
       const days = Math.ceil((Date.parse(el.dataset.switch + 'T00:00:00') - Date.now()) / 86400000);
-      el.textContent = days > 0 ? `v1.1 takes effect in ${days} day${days === 1 ? '' : 's'}.` : 'v1.1 is in effect.';
+      el.textContent = days > 0 ? `The new 70-question exam starts in ${days} day${days === 1 ? '' : 's'}.` : 'The new 70-question exam is now in effect.';
     }
   </script>
 </Base>

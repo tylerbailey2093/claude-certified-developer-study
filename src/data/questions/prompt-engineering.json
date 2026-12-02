@@ -285,7 +285,7 @@
     "answer": [
       "c"
     ],
-    "explanation": "Diversity, not raw count, is what makes few-shot examples work, near-identical examples risk teaching an incidental pattern (like the customer-name field) instead of the actual formatting rule this objective is about constructing examples well. Option A asserts a rigid shot-count ceiling as if it were settled fact; how many examples to use is Domain 5's shot-count taxonomy, not a claim this objective makes, and the claim itself is not defensible on its face. Tool descriptions (B) aren't a loading-speed mechanism and don't address the diversity problem. Effort level (D) is an unrelated Domain 5 lever (thinking and reasoning effort) that has no bearing on example construction or output formatting.",
+    "explanation": "Diversity, not raw count, is what makes few-shot examples work, near-identical examples risk teaching an incidental pattern (like the customer-name field) instead of the actual formatting rule this objective is about constructing examples well. Option A asserts a rigid shot-count ceiling as if it were settled fact; how many examples to use is the shot-count taxonomy from LLM Fundamentals, not a claim this objective makes, and the claim itself is not defensible on its face. Tool descriptions (B) aren't a loading-speed mechanism and don't address the diversity problem. Effort level (D) is an unrelated model-tuning lever (thinking and reasoning effort) that has no bearing on example construction or output formatting.",
     "cue": "",
     "pattern": "scope-boundary",
     "difficulty": 2,

@@ -23,7 +23,6 @@ const ordered = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
 ---
 <Base title="Sources" crumbs={[{ label: 'Sources' }]} grid="dim">
   <header class="page-head">
-    <p class="eyebrow">{byUrl.size} sources across {ordered.length} sites</p>
     <h1>Sources</h1>
     <p class="lede">
       Every page cites where its claims come from. Primary sources first: the exam guide, then official docs. Model IDs, prices and
@@ -34,7 +33,7 @@ const ordered = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
   <div class="callout callout-key">
     <p class="callout-title">Primary sources</p>
     <p>
-      The <strong>CCDV-F Exam Guide v1.0</strong> (July 2026) is the only authoritative statement of what is tested. After that:
+      The <strong>official exam guide</strong> (July 2026, revised for December 7) is the only authoritative statement of what is tested. After that:
       <a href="https://platform.claude.com/docs" target="_blank" rel="noopener">platform.claude.com/docs</a> (API, models, pricing),
       <a href="https://code.claude.com/docs" target="_blank" rel="noopener">code.claude.com/docs</a> (Claude Code, hooks, skills, settings),
       <a href="https://www.anthropic.com/engineering" target="_blank" rel="noopener">anthropic.com/engineering</a>, and

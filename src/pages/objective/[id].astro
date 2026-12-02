@@ -1,176 +1,126 @@
 ---
+// A lesson: one readable column, top to bottom. What you'll learn, the lesson
+// itself, common traps, a short check-yourself practice, then mark complete
+// and move on. Lessons follow the course order in src/data/course.ts.
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 import ConfidenceRating from '../../islands/ConfidenceRating.tsx';
 import PracticeHub from '../../islands/PracticeHub.tsx';
 import { questionsFor } from '../../lib/bank/bank';
-import { DOMAINS, OBJECTIVE_BY_ID, objectiveWeight } from '../../lib/blueprint';
+import { OBJECTIVE_BY_ID } from '../../lib/blueprint';
 import { mdxComponents } from '../../components/mdx';
+import { courseView } from '../../lib/course-view';
 
 export async function getStaticPaths() {
   const objectives = await getCollection('objectives');
-  // Reading order: domain 1 to 8, heaviest objective first within a domain.
-  const ordered = [...objectives].sort((a, b) => a.data.domain - b.data.domain || b.data.weight - a.data.weight);
-  return ordered.map((entry, i) => ({
-    params: { id: entry.data.id },
-    props: { entry, prev: ordered[i - 1] ?? null, next: ordered[i + 1] ?? null },
-  }));
+  return objectives.map((entry) => ({ params: { id: entry.data.id }, props: { entry } }));
 }
 
-const { entry, prev, next } = Astro.props;
+const { entry } = Astro.props;
 const { data } = entry;
 const base = import.meta.env.BASE_URL;
 const { Content, headings } = await render(entry);
 const items = questionsFor(data.id);
-const domain = DOMAINS.find((d) => d.n === data.domain)!;
 const bp = OBJECTIVE_BY_ID.get(data.id);
 const toc = headings.filter((h) => h.depth === 2);
-const rank = [...DOMAINS.flatMap((d) => d.objectives)].sort((a, b) => b.weight - a.weight).findIndex((o) => o.id === data.id) + 1;
-const multi = items.filter((q) => q.type === 'multi').length;
+const lessons = await courseView(base);
+const idx = lessons.findIndex((l) => l.id === data.id);
+const me = lessons[idx];
+const prev = lessons[idx - 1];
+const next = lessons[idx + 1];
 type Trap = string | { name: string; looksRight: string; failsBecause: string; cue: string };
 const traps = (data.traps as Trap[]).map((t) =>
   typeof t === 'string' ? { name: t, looksRight: '', failsBecause: '', cue: '' } : t
 );
 const subskills = bp?.subskills ?? [];
-
-function hostOf(url: string) {
-  try {
-    return new URL(url).host.replace(/^www\./, '');
-  } catch {
-    return '';
-  }
-}
-const tabs = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'learn', label: 'Learn', count: toc.length || undefined },
-  { key: 'practice', label: 'Practice', count: items.length },
-  { key: 'traps', label: 'Traps', count: traps.length },
-  { key: 'sources', label: 'Sources', count: data.sources.length },
-  { key: 'progress', label: 'Progress' },
-];
 ---
-<Base
-  title={data.name}
-  activeDomain={data.domain}
-  activeObjective={data.id}
-  crumbs={[{ label: `D${data.domain} · ${domain.name}`, href: `${base}domain/${data.domain}/` }, { label: data.name }]}
-  grid="dim"
->
-  <header class="page-head" data-d={data.domain}>
-    <p class="eyebrow">Domain {data.domain} · {domain.name}</p>
+<Base title={data.name} appbar="Learn" activeObjective={data.id} crumbs={[{ label: 'Learn', href: `${base}learn/` }, { label: data.name }]} narrow>
+  <header class="lesson-head">
+    <p class="eyebrow"><a href={`${base}learn/#${me.moduleId}`} class="quiet-link">Module {me.moduleNumber} · {me.module}</a></p>
     <h1>{data.name}</h1>
-    <div class="btn-row" style="gap:8px">
-      <span class="tag tag-dom">v1.1 ≈{objectiveWeight(data.id, 'v1.1')}% · ≈{(objectiveWeight(data.id, 'v1.1') * 0.6).toFixed(1)} of 60 scored</span>
-      <span class="tag">v1.0 {data.weight}% · ≈{(data.weight * 0.53).toFixed(1)} of 53</span>
-      <span class="tag">#{rank} of 25 by v1.0 weight</span>
-      <span class="tag">{items.length} practice items{multi ? ` · ${multi} multi-response` : ''}</span>
-      {data.hot && <span class="tag tag-accent">Heaviest objective on v1.0</span>}
-    </div>
+    <p class="lede">{me.blurb}</p>
+    <p class="lesson-meta faint">Lesson {me.number} of {lessons.length} · {me.minutes} min read · {items.length} practice questions</p>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="Objective sections" data-tabs data-pagefind-ignore>
-    {tabs.map((t, i) => (
-      <a class="tab" role="tab" href={`#${t.key}`} id={`tab-${t.key}`} data-key={t.key} aria-controls={`panel-${t.key}`} aria-selected={i === 0 ? 'true' : 'false'}>
-        {t.label}{t.count !== undefined && <span class="count">{t.count}</span>}
-      </a>
-    ))}
-  </div>
+  {subskills.length > 0 && (
+    <section class="learn-box" aria-labelledby="you-learn">
+      <h2 id="you-learn">What you'll learn</h2>
+      <ul>
+        {subskills.map((s) => <li><a href={`#ss-${s.id.replace(/\./g, '-')}`}>{s.label}</a></li>)}
+      </ul>
+    </section>
+  )}
 
-  <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
-    <h2 class="tabpanel-title">Overview</h2>
-    <div class="split">
-      <div class="panel">
-        <div class="panel-head"><h3>What the guide says</h3><span class="faint">Exam Guide v1.0 §6</span></div>
-        {bp?.guide && <blockquote class="guide-quote">{bp.guide}</blockquote>}
-        <p class="eyebrow" style="margin-top:14px">Sub-skills items are written against</p>
-        <ul style="margin:0;padding-left:18px">
-          {subskills.length
-            ? subskills.map((s) => <li style="margin:5px 0"><a href={`#ss-${s.id.replace(/\./g, '-')}`}>{s.label}</a></li>)
-            : (bp?.scope ?? data.scope).map((s: string) => <li style="margin:5px 0">{s}</li>)}
-        </ul>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h3>In this objective</h3></div>
-        {toc.length > 0 ? (
-          <ol style="margin:0;padding-left:18px">
-            {toc.map((h) => <li style="margin:5px 0"><a href={`#${h.slug}`}>{h.text}</a></li>)}
-          </ol>
-        ) : <p class="muted">See the Learn tab.</p>}
-        <div class="btn-row" style="margin-top:14px">
-          <a class="btn btn-sm btn-run" href="#practice">▶ Practice {items.length} items</a>
-          <a class="btn btn-sm" href="#traps">Named traps</a>
-        </div>
-      </div>
-    </div>
-    {traps.length > 0 && (
-      <div class="callout callout-trap" style="margin-top:16px">
-        <p class="callout-title">The trap most likely to cost you</p>
-        <p><strong>{traps[0].name}</strong>{traps[0].failsBecause && <> {traps[0].failsBecause}</>}</p>
-      </div>
-    )}
-  </section>
+  {toc.length > 2 && (
+    <details class="lesson-toc">
+      <summary>On this page</summary>
+      <ol>
+        {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        {traps.length > 0 && <li><a href="#traps">Common traps</a></li>}
+        <li><a href="#practice">Check yourself</a></li>
+      </ol>
+    </details>
+  )}
 
-  <section id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
-    <h2 class="tabpanel-title">Learn</h2>
-    <article class="prose">
-      <Content components={mdxComponents} />
-    </article>
-  </section>
+  <article class="prose lesson-body">
+    <Content components={mdxComponents} />
+  </article>
 
-  <section id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
-    <h2 class="tabpanel-title">Practice</h2>
-    <p class="muted">Questions for this objective only, with full rationales. Answers count toward spaced repetition and mastery.</p>
+  {traps.length > 0 && (
+    <section id="traps" class="lesson-section" aria-labelledby="traps-h">
+      <h2 id="traps-h">Common traps</h2>
+      <p class="muted">Each of these is a real feature used in the wrong place. That is how most wrong answers are built.</p>
+      <div class="trap-list">
+        {traps.map((t) => (
+          <div class="trap">
+            <h3>{t.name}</h3>
+            {t.looksRight && <p><span class="trap-k">Looks right because</span> {t.looksRight}</p>}
+            {t.failsBecause && <p><span class="trap-k">Fails because</span> {t.failsBecause}</p>}
+            {t.cue && <p><span class="trap-k">Watch for</span> {t.cue}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section id="practice" class="lesson-section" aria-labelledby="practice-h">
+    <h2 id="practice-h">Check yourself</h2>
+    <p class="muted">Questions on this lesson only. After each answer you see why every option is right or wrong.</p>
     <PracticeHub client:visible base={base} preset={{ objective: data.id }} />
   </section>
 
-  <section id="panel-traps" role="tabpanel" aria-labelledby="tab-traps" hidden>
-    <h2 class="tabpanel-title">Traps</h2>
-    <p class="muted">Each trap is a real mechanism used in the wrong place, which is how most distractors are built.</p>
-    <div class="stack">
-      {traps.map((t, i) => (
-        <div class="panel trap-card">
-          <p class="eyebrow">Trap {i + 1}</p>
-          <h3 style="margin-top:0">{t.name}</h3>
-          {t.looksRight && <p><span class="tag tag-warn">looks right because</span> {t.looksRight}</p>}
-          {t.failsBecause && <p><span class="tag tag-bad">fails because</span> {t.failsBecause}</p>}
-          {t.cue && <p style="margin-bottom:0"><span class="tag tag-ok">the cue</span> {t.cue}</p>}
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
-    <h2 class="tabpanel-title">Sources</h2>
-    {data.sources.length ? (
-      <div class="table-wrap">
-        <table class="grid-table">
-          <thead><tr><th>Source</th><th>Host</th></tr></thead>
-          <tbody>
-            {data.sources.map((s: { label: string; url: string }) => (
-              <tr><td><a href={s.url} target="_blank" rel="noopener">{s.label}</a></td><td class="mono faint">{hostOf(s.url)}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ) : <p class="muted">No sources listed yet.</p>}
-    <p class="faint">Doc paths move. If a link 404s, search from platform.claude.com/docs or code.claude.com/docs.</p>
-  </section>
-
-  <section id="panel-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
-    <h2 class="tabpanel-title">Progress</h2>
+  <section class="lesson-section lesson-end" aria-label="Finish this lesson">
+    <button type="button" class="btn btn-primary btn-lg" data-complete-lesson={data.id} aria-pressed="false">Mark lesson complete</button>
     <ConfidenceRating client:visible objective={data.id} />
   </section>
 
-  <nav class="pager" aria-label="Objectives">
+  <nav class="lesson-nav" aria-label="Lessons">
     {prev ? (
-      <a href={`${base}objective/${prev.data.id}/`}><span class="pg-l">← Previous</span><span class="pg-t">{prev.data.name}</span></a>
+      <a href={prev.href}><span class="ln-l">Previous</span><span class="ln-t">{prev.title}</span></a>
     ) : (
-      <a href={base}><span class="pg-l">← Back</span><span class="pg-t">Home</span></a>
+      <a href={`${base}learn/`}><span class="ln-l">Back</span><span class="ln-t">All lessons</span></a>
     )}
     {next ? (
-      <a href={`${base}objective/${next.data.id}/`}><span class="pg-l">Next →</span><span class="pg-t">{next.data.name}</span></a>
+      <a href={next.href} class="ln-next"><span class="ln-l">Next lesson</span><span class="ln-t">{next.title}</span></a>
     ) : (
-      <a href={`${base}exam/`}><span class="pg-l">Next →</span><span class="pg-t">Sit a mock exam</span></a>
+      <a href={`${base}exam/`} class="ln-next"><span class="ln-l">Finish</span><span class="ln-t">Take a mock exam</span></a>
     )}
   </nav>
+
+  <details class="lesson-sources">
+    <summary>Sources and exam wording</summary>
+    {bp?.guide && (
+      <>
+        <p class="faint" style="margin:10px 0 4px">How the exam guide describes this topic</p>
+        <blockquote class="guide-quote">{bp.guide}</blockquote>
+      </>
+    )}
+    {data.sources.length > 0 && (
+      <ul>
+        {data.sources.map((s: { label: string; url: string }) => (
+          <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>
+        ))}
+      </ul>
+    )}
+  </details>
 </Base>

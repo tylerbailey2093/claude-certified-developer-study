@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import { courseView, COURSE } from '../lib/course-view';
+import { START_HERE } from '../data/course';
+
+const base = import.meta.env.BASE_URL;
+const lessons = await courseView(base);
+const byId = new Map(lessons.map((l) => [l.id, l]));
+const totalMinutes = lessons.reduce((s, l) => s + l.minutes, 0);
+const hours = Math.round(totalMinutes / 60);
+---
+<Base title="Learn" crumbs={[{ label: 'Learn' }]} narrow>
+  <script type="application/json" id="course-data" set:html={JSON.stringify(lessons)} />
+  <header class="page-head">
+    <h1>Learn</h1>
+    <p class="lede">
+      Every exam topic as a lesson, in an order where each one builds on the last. Work top to bottom, check yourself at the end of
+      each lesson, then mark it complete. About {hours} hours of reading in total.
+    </p>
+    <div class="course-progress">
+      <div class="progress-track" aria-hidden="true"><i data-course-bar></i></div>
+      <span class="faint" data-course-count>0 of {lessons.length} lessons done</span>
+    </div>
+  </header>
+
+  <section class="course-start" aria-labelledby="start-here">
+    <h2 id="start-here">Start here</h2>
+    <div class="start-list">
+      {START_HERE.map((s) => (
+        <a class="start-item" href={`${base}${s.href}`}>
+          <span class="start-title">{s.title}</span>
+          <span class="start-blurb">{s.blurb}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {COURSE.map((m, mi) => (
+    <section class="module" id={m.id} aria-labelledby={`${m.id}-h`}>
+      <div class="module-head">
+        <p class="module-num">Module {mi + 1}</p>
+        <h2 id={`${m.id}-h`}>{m.title}</h2>
+        <p class="module-why">{m.why}</p>
+        <p class="module-count faint" data-module-lessons={m.lessons.map((l) => l.id).join(',')}>0 of {m.lessons.length} done</p>
+      </div>
+      <ol class="lesson-list">
+        {m.lessons.map((ls) => {
+          const v = byId.get(ls.id)!;
+          return (
+            <li>
+              <a class="lesson-row" href={v.href} data-lesson={v.id}>
+                <span class="lesson-dot" aria-hidden="true">{v.number}</span>
+                <span class="lesson-text">
+                  <span class="lesson-title">{v.title}</span>
+                  <span class="lesson-blurb">{v.blurb}</span>
+                </span>
+                <span class="lesson-min faint">{v.minutes} min</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  ))}
+
+  <section class="module module-finish">
+    <div class="module-head">
+      <p class="module-num">Finish</p>
+      <h2>Prove it under time</h2>
+      <p class="module-why">Take a full mock exam in the format you will sit, review every miss, and repeat until you clear 720 with room to spare.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-primary" href={`${base}exam/`}>Take a mock exam</a>
+      <a class="btn" href={`${base}practice/`}>Practise by topic</a>
+    </div>
+  </section>
+</Base>

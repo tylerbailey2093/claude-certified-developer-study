@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Design tokens. Lakehouse-inspired palette (navy, lava, oat) with DM Sans and
-   DM Mono. Dark is the default; light is the oat variant. Every text/background
+   Design tokens. A calm, neutral palette with one blue accent, DM Sans for
+   text and DM Mono for code only. The theme follows the device unless the
+   reader picks one. Every text/background
    pair here is checked by scripts/check_contrast.ts (4.5:1 text, 3:1 UI).
 
    Lava #FF3621 fails AA as text on oat (3.39:1), so in light mode it is used
@@ -68,36 +69,36 @@
 
   /* ---------- dark (default) ---------- */
   color-scheme: dark;
-  --bg: var(--navy-900);
-  --bg-rail: var(--navy-950);
-  --surface-1: var(--navy-850);
-  --surface-2: var(--navy-800);
-  --surface-3: #22404a;
-  --cell-bg: #0f262d;
-  --text-1: #f9f7f4;
-  --text-2: #c4ccd6;
-  --text-3: #93a7b2;
-  --border: #284652;
-  --border-strong: #3b5f6d;
-  --accent: var(--lava-600);
-  --accent-text: var(--lava-500);
-  --on-accent: var(--navy-900);
-  --link: #6fa8d6;
-  --primary: #2272b4;
+  --bg: #0f1115;
+  --bg-rail: #13161b;
+  --surface-1: #171a20;
+  --surface-2: #1d2128;
+  --surface-3: #2a3039;
+  --cell-bg: #14171c;
+  --text-1: #eceef1;
+  --text-2: #bcc2cc;
+  --text-3: #959dab;
+  --border: #262b33;
+  --border-strong: #3a414c;
+  --accent: #6f97ff;
+  --accent-text: #93b2ff;
+  --on-accent: #0f1115;
+  --link: #93b2ff;
+  --primary: #3e6ee6;
   --on-primary: #ffffff;
-  --focus: #ffab00;
-  --ok: #34c88f;
-  --ok-bg: rgba(52, 200, 143, 0.12);
-  --bad: #ff7b8a;
-  --bad-bg: rgba(255, 123, 138, 0.12);
-  --warn: #ffbf3f;
-  --warn-bg: rgba(255, 191, 63, 0.12);
-  --scrim: rgba(3, 12, 15, 0.62);
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.7);
+  --focus: #93b2ff;
+  --ok: #4cc38a;
+  --ok-bg: rgba(76, 195, 138, 0.12);
+  --bad: #ff8a8a;
+  --bad-bg: rgba(255, 138, 138, 0.1);
+  --warn: #e8b44c;
+  --warn-bg: rgba(232, 180, 76, 0.12);
+  --scrim: rgba(5, 7, 10, 0.55);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 
-  --grid-line: rgba(111, 168, 214, 0.12);
-  --grid-node: rgba(160, 196, 216, 0.42);
-  --grid-packet: #ff3621;
+  --grid-line: rgba(147, 178, 255, 0.07);
+  --grid-node: rgba(188, 194, 204, 0.25);
+  --grid-packet: #6f97ff;
   --grid-alpha: 1;
 
   /* domains: base colour for marks, -text variant for text on surfaces */
@@ -121,36 +122,36 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: var(--oat-l);
-  --bg-rail: #f2f0eb;
+  --bg: #f6f7f9;
+  --bg-rail: #ffffff;
   --surface-1: #ffffff;
-  --surface-2: var(--oat-m);
-  --surface-3: #e3e1db;
-  --cell-bg: #fbfaf8;
-  --text-1: var(--navy-800);
-  --text-2: #3d5560;
-  --text-3: #566b77;
-  --border: #dedad2;
-  --border-strong: #c5c0b6;
-  --accent: var(--lava-600);
-  --accent-text: #c42a17;
-  --on-accent: var(--navy-900);
-  --link: #1f68a6;
-  --primary: var(--blue);
+  --surface-2: #f1f3f6;
+  --surface-3: #e4e8ee;
+  --cell-bg: #fafbfc;
+  --text-1: #15181e;
+  --text-2: #3d4450;
+  --text-3: #5f6774;
+  --border: #e3e6eb;
+  --border-strong: #cbd1d9;
+  --accent: #2b59c3;
+  --accent-text: #2a55ba;
+  --on-accent: #ffffff;
+  --link: #2a55ba;
+  --primary: #2b59c3;
   --on-primary: #ffffff;
-  --focus: #b86e00;
-  --ok: #1d7a4c;
-  --ok-bg: rgba(0, 169, 114, 0.1);
-  --bad: #b0263a;
-  --bad-bg: rgba(176, 38, 58, 0.08);
-  --warn: #8f5600;
-  --warn-bg: rgba(255, 171, 0, 0.14);
-  --scrim: rgba(27, 49, 57, 0.4);
-  --shadow: 0 1px 2px rgba(27, 49, 57, 0.06), 0 8px 24px -16px rgba(27, 49, 57, 0.28);
+  --focus: #2b59c3;
+  --ok: #1b7a4a;
+  --ok-bg: rgba(27, 122, 74, 0.08);
+  --bad: #b42335;
+  --bad-bg: rgba(180, 35, 53, 0.07);
+  --warn: #8a5a00;
+  --warn-bg: rgba(200, 140, 0, 0.1);
+  --scrim: rgba(21, 24, 30, 0.35);
+  --shadow: 0 1px 2px rgba(21, 24, 30, 0.05), 0 4px 16px -8px rgba(21, 24, 30, 0.12);
 
-  --grid-line: rgba(27, 49, 57, 0.08);
-  --grid-node: rgba(27, 49, 57, 0.26);
-  --grid-packet: #ff3621;
+  --grid-line: rgba(21, 24, 30, 0.05);
+  --grid-node: rgba(21, 24, 30, 0.18);
+  --grid-packet: #2b59c3;
   --grid-alpha: 0.75;
 
   --d1: #434a93;

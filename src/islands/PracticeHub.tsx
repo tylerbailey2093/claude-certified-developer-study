@@ -10,6 +10,7 @@ import { drawWeighted, filterBank, optionOrder } from '../lib/bank/sampler';
 import { shuffle } from '../lib/bank/shuffle';
 import { isCorrect, type Question } from '../lib/bank/schema';
 import { DOMAINS, OBJECTIVES, OBJECTIVE_BY_ID, activeVersion } from '../lib/blueprint';
+import { COURSE } from '../data/course';
 import { Store } from '../lib/store';
 import { useHydrated, useStore } from '../lib/store/react';
 import { objectiveMastery } from '../lib/analytics/mastery';
@@ -20,13 +21,13 @@ type Conf = 'sure' | 'unsure' | 'guess';
 type Props = { base?: string; preset?: { objective?: string }; };
 
 const MODES: { id: Mode; title: string; blurb: string }[] = [
-  { id: 'weighted', title: 'Exam-weighted mix', blurb: 'Objectives drawn in proportion to the weights of your exam version.' },
-  { id: 'due', title: 'Due reviews', blurb: 'Spaced-repetition cards that are due now.' },
-  { id: 'weak', title: 'Weak spots', blurb: 'Your lowest-mastery objectives, heaviest first.' },
-  { id: 'domain', title: 'By domain', blurb: 'Drill one or more domains.' },
-  { id: 'objective', title: 'By objective', blurb: 'Drill a single objective.' },
-  { id: 'multi', title: 'Multi-response only', blurb: '"Select two" items, where partial credit does not exist.' },
-  { id: 'unseen', title: 'Unseen only', blurb: 'Items you have never answered.' },
+  { id: 'weighted', title: 'Exam mix', blurb: 'Questions in the same proportions as your exam.' },
+  { id: 'due', title: 'Reviews', blurb: 'Questions you missed, coming back on schedule.' },
+  { id: 'weak', title: 'Weak spots', blurb: 'The lessons where you score lowest.' },
+  { id: 'domain', title: 'By exam area', blurb: 'Pick one or more areas of the exam.' },
+  { id: 'objective', title: 'By lesson', blurb: 'Questions from a single lesson.' },
+  { id: 'multi', title: 'Pick-two questions', blurb: 'Questions with more than one right answer.' },
+  { id: 'unseen', title: 'New questions', blurb: 'Questions you have never answered.' },
 ];
 
 type Item = { q: Question; order: string[] };
@@ -326,21 +327,21 @@ export default function PracticeHub({ base = '/', preset }: Props) {
       )}
       <div className="filters">
         {mode === 'domain' && !preset && (
-          <fieldset className="seg" aria-label="Domains" style={{ padding: 0, margin: 0 }}>
+          <fieldset className="choice-chips" aria-label="Exam areas">
             {DOMAINS.map((d) => (
-              <button key={d.n} type="button" aria-pressed={domains.includes(d.n)} title={d.name}
+              <button key={d.n} type="button" aria-pressed={domains.includes(d.n)}
                 onClick={() => setDomains((x) => (x.includes(d.n) ? x.filter((y) => y !== d.n) : [...x, d.n]))}>
-                D{d.n}
+                {d.name}
               </button>
             ))}
           </fieldset>
         )}
         {mode === 'objective' && !preset && (
-          <label className="field">Objective
+          <label className="field">Lesson
             <select value={objective} onChange={(e) => setObjective(e.target.value)}>
-              {DOMAINS.map((d) => (
-                <optgroup key={d.n} label={`D${d.n} · ${d.name}`}>
-                  {d.objectives.map((o) => <option key={o.id} value={o.id}>{o.name} ({o.weight}%)</option>)}
+              {COURSE.map((m, i) => (
+                <optgroup key={m.id} label={`${i + 1}. ${m.title}`}>
+                  {m.lessons.map((l) => <option key={l.id} value={l.id}>{OBJECTIVE_BY_ID.get(l.id)?.name ?? l.id}</option>)}
                 </optgroup>
               ))}
             </select>

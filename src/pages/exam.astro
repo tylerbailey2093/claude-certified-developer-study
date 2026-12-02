@@ -3,13 +3,12 @@ import Base from '../layouts/Base.astro';
 import ExamSimulator from '../islands/ExamSimulator.tsx';
 const base = import.meta.env.BASE_URL;
 ---
-<Base title="Exam simulator" crumbs={[{ label: 'Exam simulator' }]} grid="dim">
+<Base title="Mock exam" crumbs={[{ label: 'Mock exam' }]} narrow>
   <header class="page-head">
-    <p class="eyebrow">v1.1: 70 items · v1.0: 53 items · 120 minutes · blueprint-weighted</p>
-    <h1>Exam simulator</h1>
+    <h1>Mock exam</h1>
     <p class="lede">
-      Runs like the real delivery: flag for review, a review screen with every item, no feedback until you end. The timer keeps
-      running if you reload or close the app, and resumes where you left off.
+      A timed exam that works like the real one: flag questions, review them, and see your results at the end. If you close the app,
+      the timer keeps running and you pick up where you left off.
     </p>
   </header>
   <ExamSimulator client:load base={base} />

@@ -71,8 +71,8 @@ Items rarely ask you to write a requirements document. They hand you a 2 to 4 se
 **Scope boundary.** This objective decides *which* shape the solution takes and *why*. The mechanics of each shape live elsewhere.
 
 Not this:
-- Workflow-vs-agent decision criteria in their own right: <ObjLink id="agent-architecture"/> (Domain 1). This page applies that decision only as a consequence of stated requirements.
-- How to build chains, routers and agent loops: <ObjLink id="agent-patterns-and-frameworks"/> (Domain 1).
+- Workflow-vs-agent decision criteria in their own right: <ObjLink id="agent-architecture"/>. This page applies that decision only as a consequence of stated requirements.
+- How to build chains, routers and agent loops: <ObjLink id="agent-patterns-and-frameworks"/>.
 - Where an instruction lives, content boundaries and schema field design: <ObjLink id="claude-application-design"/>.
 - Request parameters, streaming events and batch mechanics: <ObjLink id="claude-api-mechanics"/>.
 - Picking a tier on capability and price alone: <ObjLink id="model-selection-and-tradeoffs"/>.
@@ -127,7 +127,7 @@ Infrastructure (non-functional) requirements do not change what the feature does
 | Availability | What happens when a call fails? | SDK retries, timeouts, fallback model or provider, degrade gracefully | Global routing is the default "for optimal performance and availability" **[Certain]** |
 | Data residency | Where may inference run? | `inference_geo`, workspace allowed geos, or regional endpoints on Bedrock and Google Cloud | `"us"` or `"global"`; US-only priced at 1.1x on 4.6+ models **[Certain]**, values drift **[Likely]** |
 | Retention | May the vendor store prompts or outputs, and for how long? | ZDR arrangement; avoid stateful features | Batch and Files are stateful and not ZDR-eligible **[Certain]** (eligibility and platform feature lists drift; recheck the cited pages) |
-| Security | Which data classes, which identities, which actions? | Least-privilege tools, key handling, input separation | See Domain 7 |
+| Security | Which data classes, which identities, which actions? | Least-privilege tools, key handling, input separation | See the security lessons |
 | Cost ceiling | Per-unit or monthly limit? | Tier choice, caching, batching, output length, workspace spend limits | Spend caps return errors when hit, so a ceiling is enforceable **[Certain]** |
 
 Four details here are worth knowing as engineering facts, even though the guide tests the concepts rather than parameter names:

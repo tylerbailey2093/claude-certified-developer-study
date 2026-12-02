@@ -2,13 +2,15 @@ import Callout from '../components/mdx/Callout.astro';
 import PostGuide from '../components/mdx/PostGuide.astro';
 import ObjLink from '../components/mdx/ObjLink.astro';
 
-Exam Guide v1.1 (effective 2026-12-07) raises D4, D6 and D3 and writes many skills around reading a trace, an error log or a usage record. These primers cover what the objective pages treat thinly.
+## Primers: what the new exam adds
 
-<Callout type="key" title="The v1.1 reading habit">
+The new exam gives more weight to testing and debugging, prompts and context, and Claude Code, and many of its questions start from a trace, an error log or a usage report. These short primers cover what the lessons treat more lightly.
+
+<Callout type="key" title="A habit for the new exam">
 Find the one field that names the cause (`stop_reason`, `error.type`, `cache_read_input_tokens`, a missing `tool_result`), then pick the fix that changes the cause, not the symptom.
 </Callout>
 
-## 1. Evaluation design and LLM-as-judge calibration
+### 1. Evaluation design and LLM-as-judge calibration
 
 Use the fastest, most reliable, most scalable grader that works ([develop tests](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)) [Certain].
 
@@ -34,7 +36,7 @@ Exam cue: "must hold every time" -> code-graded check, not a rubric judge.
 
 Deeper: <ObjLink id="debugging-and-error-handling" hash="ss-dbg-isolation" />.
 
-## 2. Reading traces: failure-mode diagnosis
+### 2. Reading traces: failure-mode diagnosis
 
 Split the layer first: raw response correct but app wrong means integration; wrong on exact replay means model output.
 
@@ -56,7 +58,7 @@ Exam cue: "200, empty answer, stop_details present" -> refusal handling, not an 
 
 Deeper: <ObjLink id="debugging-and-error-handling" hash="ss-dbg-traces" />.
 
-## 3. Integration resilience
+### 3. Integration resilience
 
 Error classes ([errors](https://platform.claude.com/docs/en/api/errors)) [Certain]:
 
@@ -95,7 +97,7 @@ Exam cue: "usage logged as 1 output token" -> read the final `message_delta`.
 
 Deeper: <ObjLink id="claude-api-mechanics" hash="ss-api-streaming" />.
 
-## 4. Caching patterns and cost diagnosis
+### 4. Caching patterns and cost diagnosis
 
 Mechanics ([prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)) [Certain]: prefix order `tools`, `system`, `messages`; up to **4** breakpoints; writes happen only at a breakpoint; reads walk back at most **20 blocks** per breakpoint for an earlier write; longer TTLs precede shorter ones.
 
@@ -127,7 +129,7 @@ Exam cue: "requests 20 to 40 minutes apart" -> 1-hour TTL.
 
 Deeper: <ObjLink id="cost-and-token-management" hash="ss-cost-checkpointing" />.
 
-## 5. Grounding and source citation
+### 5. Grounding and source citation
 
 A grounded request combines:
 
@@ -154,7 +156,7 @@ Exam cue: "every claim cites a real page but some are wrong" -> support check.
 
 Deeper: <ObjLink id="output-handling" hash="ss-out-skepticism" />.
 
-## 6. Choosing the extension mechanism
+### 6. Choosing the extension mechanism
 
 Key on where it lives, who maintains it, and how Claude finds it ([features overview](https://code.claude.com/docs/en/features-overview)) [Certain].
 
@@ -178,7 +180,7 @@ Exam cue: "same setup in 30 repos, versioned" -> plugin.
 
 Deeper: <ObjLink id="agentic-customization" hash="ss-cust-selection" />.
 
-## 7. Release planning across model versions
+### 7. Release planning across model versions
 
 Lifecycle ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)) [Certain]: Active, Legacy, Deprecated (replacement and retirement date set), Retired (requests fail). At least 60 days' notice for public models; the Console usage export lists usage by key and model.
 

@@ -5,9 +5,11 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/drills.css';
+import '../styles/calm.css';
 import Icon from '../components/Icon.astro';
 import BrandMark from '../components/BrandMark.astro';
-import { DOMAINS } from '../lib/blueprint';
+import { OBJECTIVE_BY_ID } from '../lib/blueprint';
+import { COURSE } from '../data/course';
 import SearchPalette from '../islands/SearchPalette.tsx';
 import { SPLASH, splashFile } from '../data/splash';
 
@@ -20,6 +22,8 @@ interface Props {
   /** Background intensity: hubs full, reading pages dim, running exam off. */
   grid?: 'full' | 'dim' | 'off';
   narrow?: boolean;
+  /** Short section name for the phone app bar (defaults to the page title). */
+  appbar?: string;
 }
 
 const {
@@ -30,6 +34,7 @@ const {
   crumbs = [],
   grid = 'dim',
   narrow = false,
+  appbar,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL;
@@ -39,37 +44,47 @@ const current = (seg: string) => (here(seg) ? 'page' : undefined);
 
 const workspace = [
   { seg: '', label: 'Home', icon: 'home' },
+  { seg: 'learn/', label: 'Learn', icon: 'guide' },
   { seg: 'practice/', label: 'Practice', icon: 'practice' },
-  { seg: 'exam/', label: 'Exam simulator', icon: 'exam' },
-  { seg: 'labs/', label: 'Labs', icon: 'labs' },
+  { seg: 'exam/', label: 'Mock exam', icon: 'exam' },
   { seg: 'progress/', label: 'Progress', icon: 'progress' },
-  { seg: 'guide/', label: 'Exam guide', icon: 'guide' },
-  { seg: 'exam-update/', label: 'Dec 7 exam update', icon: 'strategy' },
-  { seg: 'strategy/', label: 'Strategy & pacing', icon: 'strategy' },
+];
+const aboutExam = [
+  { seg: 'guide/', label: 'About the exam', icon: 'strategy' },
+  { seg: 'exam-update/', label: 'What changes Dec 7', icon: 'strategy' },
+  { seg: 'strategy/', label: 'Study and pacing tips', icon: 'strategy' },
 ];
 const reference = [
-  { seg: 'sources/', label: 'Sources', icon: 'sources' },
+  { seg: 'labs/', label: 'Hands-on labs', icon: 'labs' },
   { seg: 'search/', label: 'Search', icon: 'search' },
+  { seg: 'sources/', label: 'Sources', icon: 'sources' },
   { seg: 'settings/', label: 'Settings', icon: 'settings' },
 ];
+let lessonNo = 0;
+const outline = COURSE.map((m, i) => ({
+  ...m,
+  n: i + 1,
+  lessons: m.lessons.map((l) => ({ id: l.id, n: ++lessonNo, title: OBJECTIVE_BY_ID.get(l.id)?.name ?? l.id })),
+}));
 const tabs = [
   { seg: '', label: 'Home', icon: 'home' },
+  { seg: 'learn/', label: 'Learn', icon: 'guide' },
   { seg: 'practice/', label: 'Practice', icon: 'practice' },
   { seg: 'exam/', label: 'Exam', icon: 'exam' },
-  { seg: 'guide/', label: 'Guide', icon: 'guide' },
 ];
 // Short page name for the compact mobile app bar.
-const appTitle = crumbs.length ? crumbs[crumbs.length - 1].label : title;
+const appTitle = appbar ?? (crumbs.length ? crumbs[crumbs.length - 1].label : title);
 const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev';
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title} · CCDV-F Field Lab</title>
   <meta name="description" content={description} />
-  <meta name="theme-color" content="#0B2026" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115" />
   <meta name="apple-mobile-web-app-title" content="CCDV-F" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
@@ -77,7 +92,7 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
   <link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`} />
   <link rel="manifest" href={`${base}manifest.webmanifest`} />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   {SPLASH.map((s) => (
     <link rel="apple-touch-startup-image" href={`${base}icons/${splashFile(s)}`} media={`(device-width: ${s.w}px) and (device-height: ${s.h}px) and (-webkit-device-pixel-ratio: ${s.dpr}) and (orientation: portrait)`} />
   ))}
@@ -90,8 +105,10 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
       var t = 'dark';
       try {
         var p = JSON.parse(localStorage.getItem('ccdvf:v2:prefs') || '{}');
-        t = p.theme || localStorage.getItem('ccdvf:v1:theme') || 'dark';
+        t = p.theme || localStorage.getItem('ccdvf:v1:theme') || '';
       } catch (e) {}
+      // No saved choice: follow the device.
+      if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       d.dataset.theme = t === 'light' ? 'light' : 'dark';
       // Installed (home-screen) app and iOS flags drive app-only styling.
       var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -116,47 +133,39 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
         </span>
       </a>
 
-      <details class="start" id="start-menu">
-        <summary><Icon name="play" class="ri" /> Start</summary>
-        <div class="start-menu" role="menu">
-          <a role="menuitem" href={`${base}practice/?mode=weighted&n=10`}>Quick 10 (exam-weighted)</a>
-          <a role="menuitem" href={`${base}practice/?mode=due`}>Due reviews <span class="badge" data-due-count></span></a>
-          <a role="menuitem" href={`${base}practice/?mode=weak`}>Weak spots</a>
-          <a role="menuitem" href={`${base}exam/`}>Exam simulator</a>
-          <a role="menuitem" href={`${base}exam/`} data-resume-exam hidden>Resume exam <span class="badge">in progress</span></a>
-        </div>
-      </details>
-
-      <div class="rail-sec">Workspace</div>
+      <div class="rail-sec">Study</div>
       {workspace.map((l) => (
         <a class="rail-link" href={`${base}${l.seg}`} aria-current={current(l.seg)}>
           <Icon name={l.icon} class="ri" />{l.label}
         </a>
       ))}
 
-      <div class="rail-sec">Catalog</div>
-      {DOMAINS.map((d) => (
-        <details class="rail-tree" open={activeDomain === d.n} data-d={d.n}>
+      <div class="rail-sec">Course</div>
+      {outline.map((m) => (
+        <details class="rail-tree" open={m.lessons.some((l) => l.id === activeObjective)}>
           <summary>
-            <span class="rail-dom" aria-current={activeDomain === d.n && !activeObjective ? 'page' : undefined}>
-              <span class="dot"></span>
-              <span>D{d.n} · {d.name}</span>
-              <span class="rw">{d.weight}%</span>
+            <span class="rail-dom">
+              <span class="rail-mod">{m.n}</span>
+              <span>{m.title}</span>
             </span>
           </summary>
-          <a class="rail-obj" href={`${base}domain/${d.n}/`} aria-current={activeDomain === d.n && !activeObjective ? 'page' : undefined}>
-            Domain overview
-          </a>
-          {[...d.objectives].sort((a, b) => b.weight - a.weight).map((o) => (
-            <a class="rail-obj" href={`${base}objective/${o.id}/`} aria-current={activeObjective === o.id ? 'page' : undefined}>
-              <span>{o.name}</span>
-              <span class="mastery-dot" data-obj={o.id} title="Mastery"></span>
+          {m.lessons.map((l) => (
+            <a class="rail-obj" href={`${base}objective/${l.id}/`} data-lesson={l.id} aria-current={activeObjective === l.id ? 'page' : undefined}>
+              <span class="rail-lesson-n" aria-hidden="true">{l.n}</span>
+              <span>{l.title}</span>
             </a>
           ))}
         </details>
       ))}
 
-      <div class="rail-sec">Reference</div>
+      <div class="rail-sec">About the exam</div>
+      {aboutExam.map((l) => (
+        <a class="rail-link" href={`${base}${l.seg}`} aria-current={current(l.seg)}>
+          <Icon name={l.icon} class="ri" />{l.label}
+        </a>
+      ))}
+
+      <div class="rail-sec">More</div>
       {reference.map((l) => (
         <a class="rail-link" href={`${base}${l.seg}`} aria-current={current(l.seg)}>
           <Icon name={l.icon} class="ri" />{l.label}
@@ -188,9 +197,6 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
         <a class="search-trigger" href={`${base}search/`} data-search-open>
           <Icon name="search" class="ri" /><span class="st-label">Search the guide</span><kbd>/</kbd>
         </a>
-        <button class="icon-btn" id="motion-toggle" type="button" aria-pressed="true" aria-label="Background animation" title="Background animation">
-          <Icon name="motion" class="when-on" /><Icon name="still" class="when-off" />
-        </button>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme" title="Theme">
           <span class="when-dark"><Icon name="sun" /></span>
         </button>
@@ -202,7 +208,7 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
 
       <footer class="sitefoot">
         <p>
-          Original study material written against the CCDV-F Exam Guide v1.0 (July 2026) and v1.1 (effective December 7, 2026). Every practice item is
+          Original study material written against the official exam guides (July 2026, and the revision effective December 7, 2026). Every practice item is
           original; this site contains no real exam content.
         </p>
         <p>
@@ -242,6 +248,7 @@ const buildId = (import.meta.env.PUBLIC_BUILD_ID as string | undefined) ?? 'dev'
     import '../scripts/lakehouse-grid.ts';
     import '../scripts/shell.ts';
     import '../scripts/sw-register.ts';
+    import '../scripts/course.ts';
   </script>
 </body>
 </html>

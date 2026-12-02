@@ -61,9 +61,9 @@ export default function Settings() {
           </label>
           <label className="field">Background animation
             <span className="seg">
-              {(['auto', 'off'] as const).map((m) => (
-                <button key={m} type="button" aria-pressed={(prefs.motion ?? 'auto') === m} onClick={() => Store.setPrefs({ motion: m })}>
-                  {m === 'auto' ? 'on' : 'off'}
+              {(['off', 'on'] as const).map((m) => (
+                <button key={m} type="button" aria-pressed={(prefs.motion === 'on' ? 'on' : 'off') === m} onClick={() => Store.setPrefs({ motion: m })}>
+                  {m}
                 </button>
               ))}
             </span>
@@ -80,26 +80,26 @@ export default function Settings() {
       </div>
 
       <div className="panel">
-        <div className="panel-head"><h3>Your exam</h3><span className="faint">studying for {activeVersion(prefs)}</span></div>
+        <div className="panel-head"><h3>Your exam</h3><span className="faint">{activeVersion(prefs) === 'v1.1' ? 'new format' : 'current format'}</span></div>
         <div className="settings-row">
           <label className="field" style={{ maxWidth: 260 }}>
             Booked for
             <input id="exam-date" type="date" value={prefs.examDate ?? ''} onChange={(e) => Store.setPrefs({ examDate: e.target.value || undefined })} />
           </label>
-          <label className="field">Exam guide version
+          <label className="field">Exam format
             <span className="seg">
               {(['auto', 'v1.0', 'v1.1'] as const).map((v) => (
                 <button key={v} type="button" aria-pressed={(prefs.examVersion ?? 'auto') === v} onClick={() => Store.setPrefs({ examVersion: v })}>
-                  {v === 'auto' ? 'by date' : v}
+                  {v === 'auto' ? 'Follow my date' : v === 'v1.0' ? 'Current (53)' : 'New (70)'}
                 </button>
               ))}
             </span>
           </label>
         </div>
         <p className="faint" style={{ fontSize: 13, margin: '10px 0 0' }}>
-          Appointments before Dec 7, 2026 sit v1.0 (53 items); from Dec 7, v1.1 (70 items, new weights). "By date" follows your booking,
-          and uses v1.1 when no date is set. The version drives exam-weighted practice, readiness, progress and the default simulator.
-          With a date set, review intervals also shrink so every missed item comes back before exam day.
+          Exams before December 7, 2026 use the current format (53 questions). From December 7 they use the new format (70 questions).
+          "Follow my date" picks the right one from your booking, and uses the new format if no date is set. With a date set, reviews
+          also come back sooner so every missed question returns before exam day.
         </p>
       </div>
 
