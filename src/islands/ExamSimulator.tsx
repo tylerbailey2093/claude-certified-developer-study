@@ -423,21 +423,21 @@ function Intro({ history, bankSize, version, onStart, onView }: { history: ExamR
       <div className="seg seg-lg" role="group" aria-label="Exam version">
         {(['v1.1', 'v1.0'] as const).map((v) => (
           <button key={v} type="button" aria-pressed={shown === v} onClick={() => setShown(v)}>
-            {v === 'v1.1' ? 'v1.1 · from Dec 7' : 'v1.0 · to Dec 6'}{v === version ? ' · yours' : ''}
+            {v === 'v1.1' ? 'New format (from Dec 7)' : 'Current format (until Dec 6)'}
           </button>
         ))}
       </div>
       <div className="cards">
         {MODES_BY_VERSION[shown].map((m) => (
           <div className="card" key={m}>
-            <p className="eyebrow">{MODE_CONFIG[m].items} items · {MODE_CONFIG[m].minutes} min</p>
+            <p className="eyebrow">{MODE_CONFIG[m].items} questions · {MODE_CONFIG[m].minutes === 120 ? '2 hours' : `${MODE_CONFIG[m].minutes} minutes`}</p>
             <h3>{MODE_CONFIG[m].label}</h3>
             <p>
-              {m === 'strict' && 'Exactly like exam day: no pause, timer runs on reload. The real readiness check.'}
-              {m === 'practice' && 'Full length and blueprint-weighted, but you can pause. Good for a first run.'}
-              {m === 'mini' && `A 20-item, 45-minute slice drawn by the ${shown} weights. Fits a lunch break.`}
-              {m === 'strict70' && 'The Dec 7, 2026 format: 70 items in 120 minutes (1.71 min each), drawn by the v1.1 domain weights. No pause.'}
-              {m === 'practice70' && 'v1.1 format and weights, pausable. Use it to learn the faster pace.'}
+              {m === 'strict' && 'Like exam day: no pausing, and the timer keeps running if you leave. The best readiness check.'}
+              {m === 'practice' && 'The full exam, but you can pause. Good for a first attempt.'}
+              {m === 'mini' && 'Twenty questions in 45 minutes. Fits a lunch break.'}
+              {m === 'strict70' && 'Like exam day in the new format: no pausing, and the timer keeps running if you leave. The best readiness check.'}
+              {m === 'practice70' && 'The new full exam, but you can pause. Good for learning the faster pace.'}
             </p>
             <div className="btn-row" style={{ marginTop: 12 }}>
               <button className="btn btn-run" onClick={() => onStart(m, shown)}>▶ Start</button>
@@ -446,15 +446,13 @@ function Intro({ history, bankSize, version, onStart, onView }: { history: ExamR
         ))}
       </div>
       <div className="callout callout-note">
-        <p className="callout-title">How this mirrors the real exam</p>
+        <p className="callout-title">How this matches the real exam</p>
         <p>
-          Your appointment date decides the version: before Dec 7, 2026 you sit v1.0 (53 items, 2.26 min each); from Dec 7, v1.1
-          (70 items of which 10 are unscored and unidentified, 1.71 min each). Items are drawn per domain by that version's weights,
-          then per objective, preferring items you have not seen. No feedback until the end. The scaled score shown afterwards is a
-          linear estimate, because Anthropic does not publish its scaling. The pass mark is 720 on both versions.
+          Questions are drawn in the same proportions as the real exam, preferring ones you haven't seen. You get no feedback until the
+          end. The score shown afterwards is an estimate, because the real scaling isn't published. The pass mark is 720.
         </p>
       </div>
-      <p className="faint">Drawing from {bankSize} original items. Your answers here feed spaced repetition and mastery tracking.</p>
+      <p className="faint">{bankSize} original questions. Misses come back later as reviews.</p>
       {recent.length > 0 && (
         <div className="panel">
           <div className="panel-head"><h3>History</h3></div>

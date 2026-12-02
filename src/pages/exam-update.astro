@@ -16,39 +16,43 @@ const emphasis = new Set([
   'Capability Mechanism Selection',
   'Model Tier Selection and Release Planning',
 ]);
+// Plain names for the exam areas, in place of domain numbers.
+const AREA: Record<number, string> = {
+  1: 'Agents and workflows',
+  2: 'Applications and integration',
+  3: 'Claude Code',
+  4: 'Testing, evaluation and debugging',
+  5: 'Model selection and cost',
+  6: 'Prompts and context',
+  7: 'Security and safety',
+  8: 'Tools and MCP',
+};
 const byDomain = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ n, skills: V11_SKILLS.filter((s) => s.domain === n) }));
 const primers = import.meta.glob('../partials/v11-primers.mdx', { eager: true }) as Record<string, { default: any }>;
 const Primers = Object.values(primers)[0]?.default;
 ---
-<Base title="Dec 7 exam update" crumbs={[{ label: 'Dec 7 exam update' }]} grid="dim">
+<Base title="What changes on December 7" appbar="Exam update" crumbs={[{ label: 'What changes Dec 7' }]} narrow>
   <header class="page-head">
-    <p class="eyebrow">Exam Guide v1.1 · effective December 7, 2026</p>
-    <h1>The December 7 exam update</h1>
-    <p class="lede">CCDV-F moves to 70 items and new domain weights. What changed, which version you sit, how to re-weight your study, and primers on the skills v1.1 adds weight to.</p>
+    <h1>What changes on December 7</h1>
+    <p class="lede">The exam moves to 70 questions and spreads the weight differently. Here is what changed, which exam you sit, and what to study more.</p>
   </header>
   <article class="prose">
     <Update />
     {byDomain.map(({ n, skills }) => (
-      <section>
-        <h3 data-d={n}>D{n} · {domainName(n)} · {WEIGHTS_V11[n]}%</h3>
-        <div class="table-wrap">
-          <table class="grid-table">
-            <thead><tr><th>v1.1 skill</th><th>What it measures</th><th>Study</th></tr></thead>
-            <tbody>
-              {skills.map((s) => (
-                <tr>
-                  <td>{emphasis.has(s.name) ? <strong>{s.name}</strong> : s.name}</td>
-                  <td>{s.guide}</td>
-                  <td>
-                    {s.maps_to.map((id, i) => {
-                      const o = OBJECTIVE_BY_ID.get(id)!;
-                      return <>{i ? ', ' : ''}<a class="objlink" data-d={o.domain} href={`${base}objective/${id}/`}>{o.name}</a></>;
-                    })}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section class="skill-area">
+        <h3>{AREA[n]} <span class="faint">· {WEIGHTS_V11[n]}% of the new exam</span></h3>
+        <div class="skill-stack">
+          {skills.map((s) => (
+            <div class="skill-item">
+              <p class="skill-name">{s.name}{emphasis.has(s.name) && <span class="pill">New emphasis</span>}</p>
+              <p class="skill-guide">{s.guide}</p>
+              <p class="skill-links">
+                {s.maps_to.map((id) => (
+                  <a class="chip-link" href={`${base}objective/${id}/`}>{OBJECTIVE_BY_ID.get(id)!.name}</a>
+                ))}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
     ))}

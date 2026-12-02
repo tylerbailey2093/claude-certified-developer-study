@@ -1,7 +1,11 @@
 ---
+// An exam area: what share of the exam it is, its lessons, and how the new
+// (December 7) guide describes it. The Learn tab is the main route through
+// the material; these pages answer "what's in this part of the exam?".
 import Base from '../../layouts/Base.astro';
-import { DOMAINS, WEIGHTS_V11, MOCK_COMPOSITION_V11, V11_SKILLS, OBJECTIVE_BY_ID, objectiveWeight } from '../../lib/blueprint';
+import { DOMAINS, WEIGHTS_V11, V11_SKILLS, OBJECTIVE_BY_ID } from '../../lib/blueprint';
 import { questionsFor } from '../../lib/bank/bank';
+import { LESSON_BY_ID } from '../../data/course';
 
 export function getStaticPaths() {
   return DOMAINS.map((d) => ({ params: { n: String(d.n) }, props: { n: d.n } }));
@@ -10,64 +14,51 @@ export function getStaticPaths() {
 const { n } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const d = DOMAINS.find((x) => x.n === n)!;
-const objectives = [...d.objectives].sort((a, b) => b.weight - a.weight);
-const maxW = Math.max(...objectives.map((o) => o.weight));
-const counts = Object.fromEntries(objectives.map((o) => [o.id, questionsFor(o.id).length]));
-const total = Object.values(counts).reduce((s, x) => s + x, 0);
-const rank = [...DOMAINS].sort((a, b) => WEIGHTS_V11[b.n] - WEIGHTS_V11[a.n] || b.weight - a.weight).findIndex((x) => x.n === n) + 1;
+const lessons = [...d.objectives]
+  .map((o) => ({ ...o, lesson: LESSON_BY_ID.get(o.id)!, count: questionsFor(o.id).length }))
+  .sort((a, b) => a.lesson.number - b.lesson.number);
+const skills = V11_SKILLS.filter((s) => s.domain === n);
 ---
-<Base title={`D${d.n} · ${d.name}`} activeDomain={d.n} crumbs={[{ label: `D${d.n} · ${d.name}` }]} grid="dim">
-  <header class="page-head" data-d={d.n}>
-    <p class="eyebrow">Domain {d.n} · rank {rank} of 8 by v1.1 weight</p>
+<Base title={d.name} appbar="Exam area" activeDomain={d.n} crumbs={[{ label: d.name }]} narrow>
+  <header class="page-head">
+    <p class="eyebrow">Exam area</p>
     <h1>{d.name}</h1>
-    <div class="btn-row" style="gap:8px">
-      <span class="tag tag-dom">v1.1 {WEIGHTS_V11[d.n]}% · ≈{MOCK_COMPOSITION_V11[d.n]} of 70</span>
-      <span class="tag">v1.0 {d.weight}% · ≈{d.approxItems} of 53</span>
-      <span class="tag">{objectives.length} objective{objectives.length === 1 ? '' : 's'}</span>
-      <span class="tag">{total} practice items</span>
-    </div>
+    <p class="lede">
+      About {WEIGHTS_V11[d.n]}% of the new exam from December 7 ({Math.round(d.weight)}% of the current one). It is taught in the
+      {lessons.length === 1 ? ' lesson' : ` ${lessons.length} lessons`} below.
+    </p>
   </header>
 
-  <div class="kpis">
-    <div class="kpi is-accent"><div class="kpi-v">{WEIGHTS_V11[d.n]}<small>%</small></div><div class="kpi-l">v1.1 weight (from Dec 7)</div></div>
-    <div class="kpi"><div class="kpi-v">{d.weight}<small>%</small></div><div class="kpi-l">v1.0 weight (to Dec 6)</div></div>
-    <div class="kpi"><div class="kpi-v">{MOCK_COMPOSITION_V11[d.n]}</div><div class="kpi-l">Items in a 70-item v1.1 exam</div></div>
-    <div class="kpi"><div class="kpi-v">{total}</div><div class="kpi-l">Practice items here</div></div>
-  </div>
-
-  <div class="table-wrap" data-d={d.n}>
-    <table class="grid-table">
-      <thead>
-        <tr><th>Objective</th><th>Weight (v1.0)</th><th class="n">≈ v1.1</th><th class="n">Practice</th><th></th></tr>
-      </thead>
-      <tbody>
-        {objectives.map((o) => (
-          <tr>
-            <td><a href={`${base}objective/${o.id}/`}>{o.name}</a><div class="faint" style="font-size:13px">{o.scope.slice(0, 4).join(' · ')}{o.scope.length > 4 ? ' …' : ''}</div></td>
-            <td style="min-width:140px"><span class="num">{o.weight}%</span><div class="meter" style="margin-top:6px"><i style={`width:${(o.weight / maxW) * 100}%`}></i></div></td>
-            <td class="n">{objectiveWeight(o.id, 'v1.1')}%</td>
-            <td class="n">{counts[o.id]}</td>
-            <td><a class="btn btn-sm" href={`${base}objective/${o.id}/#practice`}>Practice</a></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-
-  <div class="btn-row" style="margin-top:8px">
-    <a class="btn btn-run" href={`${base}practice/?mode=domain&d=${d.n}&n=20`}>▶ Drill all of D{d.n}</a>
-    <a class="btn" href={`${base}objective/${objectives[0].id}/`}>Start with {objectives[0].name}</a>
-  </div>
-
-  <h2 style="margin-top:32px">v1.1 skills in this domain</h2>
-  <p class="muted">From Dec 7, 2026 the guide describes this domain as these skills. Each links to the pages that teach it. <a href={`${base}exam-update/`}>Full skill map</a>.</p>
-  <div class="skill-list">
-    {V11_SKILLS.filter((s) => s.domain === d.n).map((s) => (
-      <div class="skill-card" data-d={d.n}>
-        <h3>{s.name}</h3>
-        <p>{s.guide}</p>
-        <p class="skill-links">{s.maps_to.map((id) => <a class="chip-link" href={`${base}objective/${id}/`}>{OBJECTIVE_BY_ID.get(id)?.name}</a>)}</p>
-      </div>
+  <ol class="lesson-list">
+    {lessons.map((o) => (
+      <li>
+        <a class="lesson-row" href={`${base}objective/${o.id}/`} data-lesson={o.id}>
+          <span class="lesson-dot" aria-hidden="true">{o.lesson.number}</span>
+          <span class="lesson-text">
+            <span class="lesson-title">{o.name}</span>
+            <span class="lesson-blurb">{o.lesson.blurb}</span>
+          </span>
+          <span class="lesson-min faint">{o.count} questions</span>
+        </a>
+      </li>
     ))}
-  </div>
+  </ol>
+
+  {skills.length > 0 && (
+    <section style="margin-top:36px">
+      <h2>How the new exam describes this area</h2>
+      <p class="muted">From December 7 the guide lists these skills. Each links to the lessons that teach it.</p>
+      <div class="skill-stack">
+        {skills.map((s) => (
+          <div class="skill-item">
+            <p class="skill-name">{s.name}</p>
+            <p class="skill-guide">{s.guide}</p>
+            <p class="skill-links">
+              {s.maps_to.map((id) => <a class="chip-link" href={`${base}objective/${id}/`}>{OBJECTIVE_BY_ID.get(id)?.name}</a>)}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
 </Base>

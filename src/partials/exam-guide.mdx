@@ -2,158 +2,144 @@ import Callout from '../components/mdx/Callout.astro';
 
 <section id="at-a-glance">
 
-## At a glance
+## The exam in brief
 
-Sourced from the two official CCDV-F exam guide PDFs, read on 2026-11-23 and 2026-12-02. **[Certain]** unless marked otherwise.
+Everything here comes from the two official exam guides, read in November and December 2026, unless it is marked otherwise.
 
-| | **Dec 7, 2026 onward** | **Before Dec 7** |
-|---|---|---|
-| Items | **70**: 60 scored, 10 unscored and unidentified | 53 |
-| Time | 120 minutes, about **1.71 min per item** | 120 minutes, about 2.26 min per item |
-| Format | Scenario-based multiple choice; each item says how many to select | Multiple choice and multiple response |
-| Pass mark | Scaled **720** on 100 to 1,000 | Same |
-| Weights | Per domain only (24 skills) | Per objective (25 objectives) |
-| Fee | $125 USD; partner discounts apply at checkout | Same |
-| Delivery | Pearson: online proctored (OnVUE) or test center | Same |
-| Validity | 12 months, with free on-time renewal | Same |
-| Result | Pass/fail, scaled score, and % correct per domain (diagnostic only) | Same |
+- **Two hours, multiple choice.** Some questions ask you to pick two or three answers, and they always say how many.
+- **Pass mark: 720 out of 1,000.** It is your total that counts. There is no minimum per topic area.
+- **53 questions until December 6.** From **December 7** there are **70 questions**, of which 60 count. You cannot tell which ten are trial questions, so answer them all.
+- **$125 per attempt.** Partners may get a discount at checkout.
+- **Online with a live proctor, or at a Pearson test center.**
+- **Valid for 12 months,** with a free renewal if you renew on time.
 
 <Callout type="trap" title="Two documents say &quot;Version 1.1&quot;">
-The **current** guide was reissued in November 2026 as v1.1, with "registration, identification, and support updates" and the same 53-item content. The **December 7** guide is also v1.1, with "revised objectives, descriptions, and sample items". Go by the **effective date** on the cover. This app calls them **v1.0 (to Dec 6, 53 items)** and **v1.1 (from Dec 7, 70 items)**. Set your exam date in [Settings](../settings/) and the app picks the right one.
+The current guide was reissued in November with small registration updates. The December 7 guide is the new exam. Go by the effective date on the cover. Put your exam date in [Settings](../settings/) and the app picks the right exam for you.
 </Callout>
 
 </section>
 
 <section id="weights">
 
-## Domains and weights
+## What the exam covers
 
-| Domain | From Dec 7 | Before Dec 7 | Items of 70 |
-|---|---|---|---|
-| D2 Applications and Integration | **20%** | 33.1% | ~14 |
-| D1 Agents and Workflows | **17%** | 14.7% | ~12 |
-| D6 Prompt and Context Engineering | **15%** | 11.0% | ~10 |
-| D5 Model Selection and Optimization | **12%** | 16.8% | ~8 |
-| D4 Eval, Testing, and Debugging | **10%** | 2.6% | ~7 |
-| D8 Tools and MCP | **10%** | 10.6% | ~7 |
-| D3 Claude Code | **8%** | 3.1% | ~6 |
-| D7 Security and Safety | **8%** | 8.1% | ~6 |
+The exam is split into eight areas. The table shows roughly how much of each exam they make up.
 
-Pass or fail comes from the **total** scaled score. There is no per-domain minimum, so a strong domain can carry a weak one. The [Dec 7 update](../exam-update/) maps all 24 new skills to the study pages, with primers on what v1.1 adds weight to.
+| Area | Until Dec 6 | From Dec 7 |
+|---|---|---|
+| Applications and integration | 33% | 20% |
+| Agents and workflows | 15% | 17% |
+| Prompts and context | 11% | 15% |
+| Model selection and cost | 17% | 12% |
+| Testing, evaluation and debugging | 3% | 10% |
+| Tools and MCP | 11% | 10% |
+| Claude Code | 3% | 8% |
+| Security and safety | 8% | 8% |
+
+The [Learn](../learn/) tab teaches all of it in order. [What changes on December 7](../exam-update/) maps the new exam's skills to the lessons.
 
 </section>
 
 <section id="items">
 
-## How items look and how to pace
+## What the questions are like
 
-- **Scenario first.** The v1.1 samples run 4 to 6 sentences, and every option is a full sentence with its own justification. Many v1.1 skills begin "Analyzing a trace", "its error output" or "usage or cost data", so expect an excerpt and a question about the defect or the dominant driver.
-- **One constraint decides.** Wrong options are real mechanisms that fail for one nameable reason in this scenario: raise the limit, retry, switch tier, add a prompt line, add another tool.
-- **"Must" or "always" means code.** A hook, permission rule, schema or server-side check, never a request in a prompt.
-- **Pacing on v1.1:** item 24 by 40 minutes and item 47 by 80 minutes. That leaves about 15 minutes for flagged items. Answer everything: the 10 unscored items are hidden and there is no guessing penalty.
-- **What 70-item candidates report [Likely].** The sibling Developer Professional exam already uses this 70-item, 120-minute form. Candidates say reading the scenario was the bottleneck, and that they used nearly all 120 minutes, at about 1m40s per item. One protected the first pass and spent the last 20 minutes on flagged items. Some describe a two-column screen with a shared scenario on the left and the question on the right [Guessing whether CCDV-F v1.1 uses the same layout].
+- **A short scenario, then a decision.** New-exam questions often include a trace, an error or a usage report.
+- **One detail decides.** Phrases like "not needed until morning", "must stay in region" or "must happen every time" point to the answer.
+- **"Must" or "always" means code, not a prompt.** The answer will be a hook, a permission rule, a schema or a server-side check, never a polite instruction to the model.
+- **Wrong answers are real features in the wrong place,** such as raising a limit, retrying, switching model or adding another tool.
+- **Pacing.** On the new exam, aim for question 24 by 40 minutes and question 47 by 80 minutes. Candidates on a sibling 70-question exam say reading the scenarios takes the most time **[Likely]**.
 
 </section>
 
 <section id="register">
 
-## Eligibility and registration
+## Booking the exam
 
-- **Who can sit it:** members of the Claude Partner Network, registering with a work email on the partner's domain. No public registration had been announced as of 2026-12-02 **[Likely]**.
-- **Prerequisites:** none. The credential is awarded on exam performance alone.
-- **Steps:** open your certification page on the Anthropic Partner Academy, download the guide, and review the Certification Terms and the Exam Policy. Then choose **Register**, confirm your exam and exam profile, and **Continue to Pearson** to pick online or a test center, a date and a time.
-- **Partner discounts** are applied at Pearson checkout. Third parties report 50% off for higher partner tiers and a waiver for the top tier that changes on 2027-01-01. Official sources conflict on the dates, so check your own checkout **[Guessing]**.
-- **Language:** Japanese delivery and translated guides have been reported since about October 2026 **[Likely]**.
-- **Cancel or reschedule:** OnVUE up to **1 hour** before, test center up to **48 hours** before. Later than that, you forfeit the fee. Rescheduling keeps your price and discount. Refunds take 7 to 10 business days.
+- **Who can sit it:** people at Claude Partner Network companies, registering with a work email. No public registration had been announced as of December 2, 2026 **[Likely]**.
+- **No prerequisites.** You pass or fail on the exam alone.
+- **How to book:** open the certification page on the Anthropic Partner Academy and choose **Register**. Then continue to Pearson to pick online or a test center, a date and a time.
+- **Language:** a Japanese version has been reported since about October 2026 **[Likely]**.
+- **Changing your booking:** for online exams, up to 1 hour before. For a test center, up to 48 hours before. After that you lose the fee. Refunds take 7 to 10 business days.
 
 </section>
 
 <section id="exam-day">
 
-## Exam day
+## On exam day
 
-- **ID:** a valid, unexpired, government-issued photo ID, with the name **exactly** matching your registration.
-- **Name changes:** edit the name in your Partner Academy exam profile **before you confirm it**, because it locks on confirmation and you can change it yourself only once. OnVUE syncs in near real time. Test centers sync once a day, so update at least **24 hours** ahead. After that, email certifications-support@anthropic.com.
-- **Online proctored:** stay in webcam view the whole time, with a clear desk and no second monitor, and no talking to anyone.
-- **Prohibited:** phones, smart watches, smart glasses, headphones, study materials and recording devices. Scratch paper is allowed only if the proctor provides it.
-- **NDA:** you accept a confidentiality agreement before the exam starts. Decline it and the session ends with no refund. Disclosing items can void your result and revoke the credential.
-- **Accommodations** must be approved by Pearson **before** you schedule.
+- **Bring photo ID whose name matches your registration exactly.** Fix your name in your Partner Academy exam profile before you confirm it, because it locks after that. Test centers update names once a day, so make changes at least 24 hours ahead.
+- **Online:** stay on camera the whole time, with a clear desk, no second screen and nobody else in the room.
+- **Not allowed:** phones, watches, smart glasses, headphones, notes and recording devices. Scratch paper only if the proctor gives it to you.
+- **You agree to confidentiality before you start.** Sharing exam questions can cancel your result and your certification.
+- **Need accommodations?** Get them approved by Pearson before you book.
 
 </section>
 
 <section id="after">
 
-## Results, retakes, renewal
+## After the exam
 
-- **Score report:** pass or fail, a scaled score, and % correct per domain. The domain figures are for diagnosis only.
-- **Retakes:** wait **14** days after the first fail, **30** after the second and **90** after the third. At most **4 attempts** in a rolling 12 months. Each attempt is paid, and the limits are per exam.
-- **No-show or late:** the fee is forfeited and you must register again.
-- **Appeals:** within **14 days**, through Pearson support. The standard-setting outcome and item content cannot be appealed.
-- **Renewal:** valid for 12 months. Renew on time with a **free, non-proctored** assessment on the Partner Academy that covers what has changed. If it lapses, you retake the full exam at full fee. Anthropic may require the full exam if content changes significantly.
-- **Badge:** issued through Credly by Pearson.
+- **Your result:** pass or fail, a score out of 1,000, and how you did in each area. The per-area numbers are only for feedback.
+- **If you don't pass:** wait 14 days, then 30 days, then 90 days between attempts. You can take it at most 4 times in 12 months, and each attempt is paid.
+- **Missed your slot:** you lose the fee and must book again.
+- **Appeals:** within 14 days, through Pearson support.
+- **Renewal:** free and unproctored on the Partner Academy, if you renew within 12 months. If it lapses, you sit the full exam again.
+- **Your badge** is issued through Credly.
 
 </section>
 
 <section id="family">
 
-## The certification family
+## The other Claude certifications
 
-| Exam | Code | Notes |
-|---|---|---|
-| Claude Certified Associate – Foundations | CCAO-F | Entry level. Candidates rank it about as hard as CCDV-F **[Likely]** |
-| **Claude Certified Developer – Foundations** | **CCDV-F** | This app. v1.1 from Dec 7, 2026 |
-| Claude Certified Architect – Foundations | CCAR-F | Not affected by the Dec 7 change. Candidates rank it the hardest Foundations exam **[Likely]** |
-| Claude Certified Architect – Professional | CCAR-P | Also updated on Dec 7 **[Likely]** |
-| **Claude Certified Developer – Professional** | **CCDV-P** | **New, 2026-11-17.** 70 items (60 scored), 120 min, cut 720, $175, no prerequisite, but it assumes CCDV-F scope. Domains cover production integration and grounding, advanced agent orchestration, observability, evaluation engineering, runtime guardrails, incident response, agent fleet operations, and cost and latency **[Likely]** |
+- **Associate – Foundations:** entry level. Candidates rate it about as hard as this one **[Likely]**.
+- **Developer – Foundations:** this exam.
+- **Architect – Foundations:** candidates call it the hardest of the Foundations exams **[Likely]**.
+- **Architect – Professional:** also updated on December 7 **[Likely]**.
+- **Developer – Professional (new, November 17):** 70 questions in 2 hours for $175. It assumes you already know everything in this exam **[Likely]**.
 
 </section>
 
 <section id="news">
 
-## What's new (as of December 2, 2026)
+## What's new
 
-- **Nov 17:** the Dec 7 guide, with three new published sample items, and the CCDV-P launch **[Likely: CCDV-P from third-party summaries]**.
-- **November:** the current guide is reissued as v1.1, with registration, ID and support updates **[Certain]**.
-- **Nov 24:** MCP servers can ship Skills (public beta), run Tasks and ask through Elicitation (both GA) in Claude and Claude Code **[Certain]**. This is post-guide detail, but it is D8 and D3 vocabulary.
-- **Nov 30:** Claude Sonnet 4.5 is retired on the API, and fast mode for Opus 4.8 is removed **[Certain]**.
-- **Dec 1:** Managed Agents are in beta on Amazon Bedrock **[Certain]**. That is post-guide, but relevant to v1.1's "self-hosted harness versus managed runtime" skill.
-- **Prep:** Anthropic's learning site has reportedly moved to Claude Academy (academy.claude.com). No v1.1 update to the official CCDV-F prep course was found **[Guessing]**. The only official practice items are still the three samples in each guide.
-- **Candidates:** the advice "sit it before the revision" continues. Holders of all five certifications rate CCDV-F v1.0 among the easiest. Nobody can report on v1.1 until Dec 7 **[Likely]**.
+- **November 17:** the December 7 guide is published, and the Developer – Professional exam launches.
+- **November:** the current guide is reissued with registration and ID updates **[Certain]**.
+- **November 24:** MCP servers can now ship Skills, run long Tasks and ask you questions mid-task (Elicitation), in Claude and Claude Code. These are newer than the exam, but useful background **[Certain]**.
+- **November 30:** Claude Sonnet 4.5 is retired from the API **[Certain]**.
+- **December 1:** Managed Agents become available in beta on Amazon Bedrock **[Certain]**.
+- **Still true:** the only official practice questions are the three samples in each guide.
 
 </section>
 
 <section id="faq">
 
-## FAQ
+## Common questions
 
 <details>
-<summary>My exam is on December 7 or later. What changes for me?</summary>
+<summary>My exam is on December 7 or later. What should I change?</summary>
 
-You sit v1.1: 70 items with new weights. Set your date in [Settings](../settings/). Practice, readiness and the simulator then switch to v1.1 weights. Spend real time on D4 evaluation design and trace diagnosis, and on D3 Claude Code customization, which together rise to 18%.
+Add your date in [Settings](../settings/). Practice and mock exams then switch to the new format. Spend extra time on the testing and debugging lessons and on Claude Code, which together make up about a fifth of the new exam.
 </details>
 
 <details>
-<summary>Should I move my appointment to before December 7?</summary>
+<summary>Should I move my exam earlier, before the change?</summary>
 
-Only if you are already ready. Candidates expect v1.1 to be harder, because of the faster pace and the trace-reading items. A rushed attempt costs $125 and a 14-day wait, though. Rescheduling is free up to 1 hour before (OnVUE) or 48 hours before (test center).
+Only if you already feel ready. A rushed attempt costs $125 and a 14-day wait. Moving your booking is free up to 1 hour before an online exam, or 48 hours before a test-center exam.
 </details>
 
 <details>
-<summary>Do the 10 unscored items count?</summary>
+<summary>Do I get partial credit on "pick two" questions?</summary>
 
-No, but you cannot tell which they are, so treat every item as scored.
+The guide does not say. Assume you don't, and pick exactly as many as asked.
 </details>
 
 <details>
-<summary>Is partial credit given on "select two" items?</summary>
+<summary>Are the practice questions here real exam questions?</summary>
 
-The guide does not say. Assume not: pick exactly the number asked for.
-</details>
-
-<details>
-<summary>Are the practice questions in this app real exam items?</summary>
-
-No. Every item is original and checked for similarity against all six published samples. Sites that sell "real questions" or "dumps" break the NDA you accept on exam day.
+No. Every question is original and checked against the official samples. Sites selling "real questions" break the agreement you sign on exam day.
 </details>
 
 </section>

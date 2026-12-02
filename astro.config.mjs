@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import codeCells from './src/lib/rehype/code-cells.mjs';
+import readable from './src/lib/rehype/readable.mjs';
 
 // BASE_PATH is set by .github/workflows/pages.yml to "/<repo-name>" for GitHub Pages
 // project-page deploys. Locally it's unset, so base defaults to "/" — every internal
@@ -29,7 +30,7 @@ export default defineConfig({
       wrap: false,
     },
     // Runs after Shiki: groups adjacent py/ts blocks into tabbed notebook cells.
-    rehypePlugins: [codeCells],
+    rehypePlugins: [codeCells, readable],
   },
   vite: {
     define: {

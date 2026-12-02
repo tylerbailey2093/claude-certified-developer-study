@@ -49,6 +49,8 @@ export type StoreShape = {
   sessions: PracticeSession[];
   'exam:active': ExamSession | null;
   'exam:history': ExamRecord[];
+  /** Lessons marked complete: objective id -> timestamp. */
+  lessons: Record<string, number>;
 };
 
 export const KEYS: (keyof StoreShape)[] = [
@@ -61,6 +63,7 @@ export const KEYS: (keyof StoreShape)[] = [
   'sessions',
   'exam:active',
   'exam:history',
+  'lessons',
 ];
 
 export const DEFAULTS: StoreShape = {
@@ -73,4 +76,5 @@ export const DEFAULTS: StoreShape = {
   sessions: [],
   'exam:active': null,
   'exam:history': [],
+  lessons: {},
 };

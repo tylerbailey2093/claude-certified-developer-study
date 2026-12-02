@@ -1,32 +1,18 @@
 import Callout from '../components/mdx/Callout.astro';
 
-## Exam facts that decide strategy
+## The few facts that shape your strategy
 
-| | |
-|---|---|
-| Version | **v1.0 for appointments before Dec 7, 2026; v1.1 from Dec 7** ([what changed](../exam-update/)) |
-| Items | v1.0: 53. **v1.1: 70, of which 60 are scored** (10 unscored, unidentified). Multiple-choice and multiple-response; each item states how many to select |
-| Time | 120 minutes: **2.26 min/item on v1.0, 1.71 on v1.1** |
-| Scoring | Scaled 100 to 1000, **cut score 720**, criterion-referenced (no curve) |
-| Per-domain scores | Shown on the report, **diagnostic only**. No per-domain minimum |
-| Fee | $125 USD per attempt |
-| Delivery | Pearson VUE, online proctored or at a test center |
-| Validity | 12 months. Free non-proctored renewal if on time; Anthropic may require the full exam if content changes significantly |
-| Retakes | Wait 14, then 30, then 90 days. At most 4 attempts in a rolling 12 months |
-| Prerequisites | None. Awarded on exam performance alone |
-
-<Callout type="key" title="Why weighting your study time works">
-Pass or fail comes from the total scaled score only, on both versions. On v1.0 a strong Domain 2 (33.1%) can carry a weak Domain 3 (3.1%); Domains 2 and 5 are 49.9%. On v1.1 the weights flatten: D2 20%, D1 17%, D6 15%, D5 12%, D4 and D8 10%, D3 and D7 8%.
-</Callout>
+- **You pass on your total score**, 720 out of 1,000. There is no minimum per area, so a strong area can carry a weaker one. Spend your time where the questions are.
+- **Every question counts the same and there is no penalty for guessing.** Never leave one blank.
+- **Time is tight but fair:** about 2¼ minutes per question on the current exam, and about 1¾ minutes on the new one from December 7. All the details are in [About the exam](../guide/).
 
 ## Pacing on the day
 
-- **Budget 2.26 minutes per item on v1.0** (item 18 by 40 minutes, item 35 by 80). **On v1.1 budget 1.71** (item 24 by 40 minutes, item 47 by 80).
-- **On v1.1, answer every item.** The 10 unscored items are hidden among the scored ones.
-- **Flag and move on.** Candidates on the sibling Architect exam report flagging heavily early and finishing with 15 to 20 minutes to revisit. Hard items read easier on the second pass.
-- **There is no guessing penalty.** Never leave an item blank. Eliminate what you can, pick, flag.
-- **Multiple-response has no partial credit** (assume so; the guide does not promise it). Pick exactly the number asked for.
-- The [exam simulator](../exam/) reports your pace against this line after every run.
+- **Current exam (53 questions):** reach question 18 by 40 minutes and question 35 by 80 minutes.
+- **New exam (70 questions):** reach question 24 by 40 minutes and question 47 by 80 minutes. Answer every one; 10 of them don't count, but you can't tell which.
+- **Flag and move on.** Candidates report flagging heavily early and finishing with 15 to 20 minutes to revisit. Hard questions read easier the second time.
+- **"Select two" means exactly two.** Assume there is no partial credit.
+- The [mock exam](../exam/) charts your pace against these lines after every run.
 
 ## How the items are built
 
@@ -39,9 +25,9 @@ Every practice item on this site follows the style of the three published sample
 
 ## What candidates report
 
-These are themes from public write-ups by people who sat CCDV-F or the sibling Architect exam. They are one-person accounts, not data, and none of them contain exam items. **[Likely]** on the themes, **[Guessing]** on any single claim.
+These are themes from public write-ups by people who sat this exam or the sibling Architect exam. They are one-person accounts, not data, and none of them contain exam items. **[Likely]** on the themes, **[Guessing]** on any single claim.
 
-- **A third of the exam is not about Claude.** Domain 2 includes REST semantics, versioning, async, git, code review and refactoring. People who only studied Claude features were caught out.
+- **A third of the exam is not about Claude.** The applications and integration area includes REST semantics, versioning, async, git, code review and refactoring. People who only studied Claude features were caught out.
 - **Specifics matter.** Fast mode, extended and adaptive thinking, effort levels, SDK retry behaviour, context management and tool use were called out by a candidate who scored in the 900s.
 - **Free practice tests are easier than the real thing.** Learn the reasoning, not answer keys. This site writes items harder on purpose and draws harder items more often in the simulator.
 - **Topics the Architect exam excluded are in scope here**: streaming, vision, prompt caching, pricing and cost, authentication, cloud provider endpoints, websockets and secrets management.
@@ -56,39 +42,43 @@ Anything selling "real exam questions", "dumps" or "verified actual questions" v
 
 The guide (Section 7) says no single course is required and no resource guarantees a pass. Its recommended combination:
 
-1. Study the blueprint and self-assess against each objective by name. The objective pages here list the guide's wording and every sub-skill.
-2. Review the official docs for the API, models, prompt engineering, Claude Code, Skills and MCP. Every objective page links them under Sources.
+1. Study the blueprint and check yourself against each topic by name. Every lesson here ends with the guide's exact wording.
+2. Review the official docs for the API, models, prompt engineering, Claude Code, Skills and MCP. Every lesson links them under Sources.
 3. **Build and operate at least one Claude application** that uses the API, at least one tool, prompt and context engineering, and basic security and evaluation practice. The [labs](../labs/) exist for this.
 4. Practise the competencies directly.
 5. Work the sample questions to calibrate to item style.
 
 ## The official course, mapped by value
 
-774 minutes on Anthropic Partner Academy. Runtime and exam weight are close to inversely correlated, so watch by weight, not in order.
+About 13 hours of video on the Anthropic Partner Academy. The longest modules are not the most valuable, so watch by value rather than in order.
 
-| # | Module | Run | Covers | Priority |
+| # | Module | Length | What it covers | How to use it |
 |---|---|---|---|---|
-| 1 | MSO Foundations | 57m | All of D5 (16.8%) | Highest density: about 3.4 minutes of video per exam point |
-| 2 | Production-Grade Prompting, Agents & Tool Use | 209m | D1 (14.7%), D6 (11%), most of D8 (10.6%) | Fast pass if you know agents |
-| 3 | Claude Code, MCP & Integration | 142m | D3 (3.1%), MCP dev (2.1%), D2 Configuration Management (4.1%) | Skim the Claude Code half; the configuration half is where the points are |
-| 4 | Production Engineering, Evals & Security | 211m | D7 (8.1%), D4 (2.6%), D2 SWE (7.4%) and Life Cycle (2.8%) | Full attention: about 21% of the exam |
-| 5 | Accelerators & IP Contribution | 155m | Thin: reuse decisions (Agentic Customization), code review (SWE) | Lowest return. Last or not at all |
+| 1 | MSO Foundations | 57 min | Model selection, cost and LLM basics | Watch fully; the densest module for its length |
+| 2 | Production-Grade Prompting, Agents & Tool Use | 209 min | Agents, prompting and tools | A quick pass if you already build agents |
+| 3 | Claude Code, MCP & Integration | 142 min | Claude Code, MCP and configuration | Watch both halves for the new exam |
+| 4 | Production Engineering, Evals & Security | 211 min | Security, testing, software engineering, life cycle | Full attention |
+| 5 | Accelerators & IP Contribution | 155 min | Reuse decisions and code review | Lowest return; last or skip |
 
 <Callout type="key" title="The gap the course leaves">
-Claude Application Design (8.6%, the heaviest objective) and Understanding Requirements (3.4%) have no home module. About 12% of the exam lives in the seams between modules. That gap is what this site is built to fill.
+Application design and requirements have no module of their own, even though they matter on both exams. The lessons here cover them in full.
 </Callout>
 
 ## A plan for a 2 to 6 week window
 
-**Week 1: the heavy half.** Claude Application Design, Software Engineering Foundations, API Mechanics, Technical Fundamentals and LLM Fundamentals. Run labs 01 and 02. One Quick 10 every day.
+Follow the [Learn](../learn/) tab in order. A comfortable pace:
 
-**Week 2: the rest of Domains 2 and 5.** Configuration Management, Requirements, Life Cycle, Model Selection, Cost. Run labs 04 and 06. First Mini mock at the end of the week.
+**Week 1: how Claude works, and calling it from code.** Modules 1 and 2. Labs 01, 02, 04, 05 and 07. Ten practice questions a day.
 
-**Week 3: agents, tools, prompting.** Domains 1, 6 and 8. Labs 03, 08 and 10. First full strict exam at the end of the week.
+**Week 2: prompts, context, tools and MCP.** Modules 3 and 4. Labs 03, 06 and 08. A short mock exam at the end of the week.
 
-**Week 4 onward: security, Claude Code, and consolidation.** Domain 7 (lab 09), then Domains 3 and 4 quickly. Daily due reviews. A full strict exam every few days, reviewing every miss against its objective page rather than its answer key.
+**Week 3: agents and Claude Code.** Modules 5 and 6. Lab 09. Your first full mock exam at the end of the week.
 
-**Book the exam** when strict exams sit above 780 for two runs in a row and the readiness checklist below is complete.
+**Week 4 onward: application design, shipping and security.** Modules 7 and 8. Lab 10. Daily reviews, and a full mock exam every few days. Go back to the lesson for every miss, not just the answer.
+
+**If your exam is on December 7 or later,** give the testing and debugging lesson and Claude Code extra time. Together they are about a fifth of the new exam.
+
+**Book the exam** when two full mock exams in a row score above 780 and the checklist below is complete.
 
 ## Policy that costs money if ignored
 

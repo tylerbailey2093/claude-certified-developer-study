@@ -8,8 +8,8 @@ for (const q of allQuestions()) if (q.status !== 'retired') poolSizes[q.objectiv
 ---
 <Base title="Progress" crumbs={[{ label: 'Progress' }]} grid="dim">
   <header class="page-head">
-    <p class="eyebrow">Measured from your answers, not self-assessment</p>
     <h1>Progress</h1>
+    <p class="lede">Measured from your answers.</p>
   </header>
   <ProgressDashboard client:load base={base} poolSizes={poolSizes} />
 </Base>

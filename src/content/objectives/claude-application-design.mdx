@@ -18,7 +18,7 @@ scope:
 traps:
   - name: "Pattern names answering a placement question"
     looksRight: "The stem describes a multi-step agent, so naming the right workflow pattern (routing, orchestrator-workers) feels like the design answer."
-    failsBecause: "Workflow-pattern selection is Domain 1. This objective asks where an instruction lives, which channel content travels in, what shape a schema has, or where a session ends. A pattern name answers none of those."
+    failsBecause: "Workflow-pattern selection belongs to the agent lessons. This objective asks where an instruction lives, which channel content travels in, what shape a schema has, or where a session ends. A pattern name answers none of those."
     cue: "The question ends with 'where should this rule live', 'how should the document be passed', or 'what should change in the schema', and one option is a pattern name."
   - name: "Right surface, wrong durability"
     looksRight: "Every option is a place Claude reads instructions, so any of them 'works' the first time you try it."
@@ -77,12 +77,12 @@ None of these is about which workflow to build. Two teams can ship the same pipe
 
 The guide introduces its five areas with "including", so treat them as the core, not a fence. Items usually hide one constraint (an audience, a lifetime, a source of text, a "must") and offer three options that each fit a slightly different requirement.
 
-**Scope boundary.** Choosing between prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer is <ObjLink id="agent-architecture" /> in Domain 1. How injection attacks work and the full layered defence belongs to <ObjLink id="ai-application-security" />; this page owns the structural boundary that makes those defences possible. Settings precedence, environment promotion and version pinning are <ObjLink id="configuration-management" />; this page uses them only to decide where an instruction lives. Parsing and validating what comes back is <ObjLink id="output-handling" />. Writing a good instruction (clarity, examples) is <ObjLink id="prompt-engineering" />; this page is about where that instruction goes.
+**Scope boundary.** Choosing between prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer is <ObjLink id="agent-architecture" />. How injection attacks work and the full layered defence belongs to <ObjLink id="ai-application-security" />; this page owns the structural boundary that makes those defences possible. Settings precedence, environment promotion and version pinning are <ObjLink id="configuration-management" />; this page uses them only to decide where an instruction lives. Parsing and validating what comes back is <ObjLink id="output-handling" />. Writing a good instruction (clarity, examples) is <ObjLink id="prompt-engineering" />; this page is about where that instruction goes.
 
 Not this:
-- Picking a workflow or multi-agent pattern (Domain 1).
-- Secrets storage and key rotation (<ObjLink id="identity-secrets-and-key-management" />, Domain 7).
-- Hook event names and exit codes in detail (<ObjLink id="claude-hooks" />, Domain 3).
+- Picking a workflow or multi-agent pattern (<ObjLink id="agent-architecture" />).
+- Secrets storage and key rotation (<ObjLink id="identity-secrets-and-key-management" />).
+- Hook event names and exit codes in detail (<ObjLink id="claude-hooks" />).
 - Building an MCP server (<ObjLink id="mcp-server-development" />).
 
 <Callout type="key" title="The idea that wins the most points">
@@ -276,7 +276,7 @@ When a plugin is set at several scopes, local overrides project and project over
 | "a draft for one customer referenced another customer's data" | One session per customer (and per task), keyed in the session store | Compaction, reminders and "forget" instructions leave the data in context or in the summary |
 | "the team wants the same skills, agents and hooks in every repo, with versioned updates" | A plugin from a team marketplace, enabled at project scope, marketplace pinned to a tag | Copying `.claude/` folders between repos drifts and has no version or dependency handling |
 | "after installing many plugins, context fills quickly and Claude picks the wrong tool" | Audit with plugin details, disable overlapping or unused plugins | Plugins do not deduplicate; each enabled one adds descriptions to every turn |
-| "which pattern should coordinate these sub-tasks" | Not this objective: Domain 1 workflow selection | An instruction-placement answer does not choose a pattern |
+| "which pattern should coordinate these sub-tasks" | Not this topic: workflow selection, taught in Agent Architecture | An instruction-placement answer does not choose a pattern |
 
 ## Worked walkthrough
 

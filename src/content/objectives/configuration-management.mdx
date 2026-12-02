@@ -32,7 +32,7 @@ traps:
     looksRight: "A clear, capitalised NEVER in the team CLAUDE.md, reviewed and committed, is a team-wide rule."
     failsBecause: "CLAUDE.md is context Claude reads and usually follows. Settings rules are enforced by the client regardless of what Claude decides. A 'must never' needs permissions.deny or a hook."
     cue: "'Must', 'always', 'never', 'guarantee' or 'regardless of the prompt' in the stem."
-  - name: "Secrets are Domain 7"
+  - name: "Secrets belong to security"
     looksRight: "API keys live in settings.json env blocks, so storing and rotating them is configuration management."
     failsBecause: "The guide puts credentials, key storage, rotation and access monitoring in Identity, Secrets, and Key Management. This objective covers config as a versioned, reviewed artifact."
     cue: "The stem's real question is how a credential is stored, injected, rotated or audited, even if settings.json is named."
@@ -68,7 +68,7 @@ Two failures recur: drift without a deploy (an alias or unconstrained dependency
 **Scope boundary.** This page owns *what to put where* and *how config is versioned, pinned and shared across a team*. The mechanics of the tool itself (how the CLAUDE.md hierarchy loads, slash commands, headless and auto mode, skills and subagents) live in <ObjLink id="claude-code-operation" />. Writing hook scripts that block destructive actions is <ObjLink id="claude-hooks" />. Choosing *which* model to pin is <ObjLink id="model-selection-and-tradeoffs" />.
 
 Not this:
-- Storing, injecting or rotating API keys and credentials: <ObjLink id="identity-secrets-and-key-management" /> (Domain 7), even when the key sits in a settings file.
+- Storing, injecting or rotating API keys and credentials: <ObjLink id="identity-secrets-and-key-management" /> , even when the key sits in a settings file.
 - How Claude interprets instructions across claude.ai, Desktop, the API and Claude Code: <ObjLink id="claude-application-design" />.
 - Generic release processes (Agile, ITIL change management): <ObjLink id="systems-life-cycle" />.
 
@@ -125,7 +125,7 @@ Three behaviours matter more than the order itself:
 
 **`env`** sets variables for every session and its subprocesses: the standard way to roll a project's variables (or a model pin) out to the team. A shell-exported `ANTHROPIC_MODEL` still beats a file's `model` key, so per-machine model drift is often a stray export.
 
-Commit to the shared file: team permission rules, hooks, `enabledPlugins`, project env. Keep in the local file: personal approvals (Claude Code saves "Yes, don't ask again" answers there), personal model choice, `claudeMdExcludes`. Credentials are a Domain 7 question.
+Commit to the shared file: team permission rules, hooks, `enabledPlugins`, project env. Keep in the local file: personal approvals (Claude Code saves "Yes, don't ask again" answers there), personal model choice, `claudeMdExcludes`. Credentials are a security question.
 
 **Exam angle:** cues are "every developer", "every clone", "cannot be overridden", "for this session only". The distractor is the right rule in the wrong file (local instead of shared, user instead of managed).
 
@@ -211,7 +211,7 @@ The guide names plugin dependencies but no mechanics, and the plugin system chan
 | Same model alias, different behaviour on Bedrock versus the Anthropic API | Pin per-provider IDs (`ANTHROPIC_DEFAULT_*_MODEL`, `modelOverrides`) | Aliases resolve per provider and can lag; a shared alias is not a shared model |
 | Marketplace entry bumped, users still on the old plugin | Fix or remove the stale `version` in `plugin.json` | `plugin.json` silently wins over the catalog entry |
 | Plugin installs must be identical across the team | Git source with an explicit `sha` | A `ref` to a branch moves with every push |
-| How should the app's API key be stored and rotated | Out of scope here: Domain 7 secrets management | Naming settings.json does not make it a configuration-management item |
+| How should the app's API key be stored and rotated | Out of scope here: secrets management is a security topic | Naming settings.json does not make it a configuration-management item |
 
 ## Worked walkthrough
 

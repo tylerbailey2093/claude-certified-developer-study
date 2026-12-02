@@ -561,7 +561,7 @@
       {
         "id": "a",
         "text": "Replace the router with an orchestrator-workers pattern so a lead agent decides which specialists each ticket needs",
-        "why": "A different workflow pattern is a Domain 1 decision and leaves customer text in an instruction position, so the manipulation still works."
+        "why": "A different workflow pattern is an agent-design decision and leaves customer text in an instruction position, so the manipulation still works."
       },
       {
         "id": "b",

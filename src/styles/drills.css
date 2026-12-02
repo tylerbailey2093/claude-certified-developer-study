@@ -41,7 +41,7 @@
   max-width: 76ch;
 }
 .q-select {
-  font: 500 12.5px var(--font-mono);
+  font: 500 12.5px var(--font-sans);
   color: var(--accent-text);
   margin: 0 0 6px;
 }
@@ -81,7 +81,7 @@ mark.cue {
   border-color: var(--border-strong);
 }
 .q-key {
-  font: 500 12.5px/1.9 var(--font-mono);
+  font: 500 12.5px/1.9 var(--font-sans);
   color: var(--text-3);
   min-width: 1.2em;
 }
@@ -108,7 +108,7 @@ mark.cue {
   position: absolute;
   right: 12px;
   top: 10px;
-  font: 600 14px var(--font-mono);
+  font: 600 14px var(--font-sans);
 }
 .q-opt.is-right::after {
   content: '✓';
@@ -231,7 +231,7 @@ mark.cue {
   color: var(--text-2);
 }
 .mode-card .n {
-  font: 500 12px var(--font-mono);
+  font: 500 12px var(--font-sans);
   color: var(--accent-text);
 }
 .filters {
@@ -278,14 +278,14 @@ mark.cue {
   box-shadow: var(--shadow);
 }
 .exam-head .pos {
-  font: 500 14px var(--font-mono);
+  font: 500 14px var(--font-sans);
   color: var(--text-1);
 }
 .exam-head .spacer {
   flex: 1;
 }
 .timer {
-  font: 500 18px var(--font-mono);
+  font: 500 18px var(--font-sans);
   font-variant-numeric: tabular-nums;
   color: var(--text-1);
   padding: 4px 10px;
@@ -334,7 +334,7 @@ mark.cue {
   background: var(--surface-1);
   color: var(--text-2);
   border-radius: 6px;
-  font: 500 13px var(--font-mono);
+  font: 500 13px var(--font-sans);
   cursor: pointer;
 }
 .navgrid button.is-answered {
@@ -411,7 +411,7 @@ dialog.modal::backdrop {
   align-items: center;
 }
 .score-big {
-  font: 500 3.4rem/1 var(--font-mono);
+  font: 500 3.4rem/1 var(--font-sans);
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
@@ -434,7 +434,7 @@ dialog.modal::backdrop {
   display: block;
 }
 .chart text {
-  font: 500 11px var(--font-mono);
+  font: 500 12.5px var(--font-sans);
   fill: var(--text-3);
 }
 .chart .axis {
@@ -459,7 +459,7 @@ dialog.modal::backdrop {
   color: var(--text-2);
 }
 .bar-row .val {
-  font: 500 12.5px var(--font-mono);
+  font: 500 12.5px var(--font-sans);
   text-align: right;
   color: var(--text-1);
 }
@@ -506,7 +506,7 @@ dialog.modal::backdrop {
   border: 1px solid var(--border-strong);
   background: var(--surface-1);
   color: var(--text-2);
-  font: 500 14px var(--font-mono);
+  font: 500 14px var(--font-sans);
   cursor: pointer;
 }
 .rating button[aria-pressed='true'] {
@@ -564,7 +564,7 @@ dialog.modal::backdrop {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  font: 500 12px var(--font-mono);
+  font: 500 12px var(--font-sans);
   color: var(--text-3);
 }
 .search-help {

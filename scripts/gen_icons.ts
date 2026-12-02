@@ -38,10 +38,10 @@ for (const t of targets) {
 for (const s of SPLASH) {
   const page = await browser.newPage({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: s.dpr });
   await page.setContent(
-    `<html><body style="margin:0;background:#0B2026;display:grid;place-items:center;width:${s.w}px;height:${s.h}px;font-family:-apple-system,system-ui,sans-serif">` +
+    `<html><body style="margin:0;background:#F6F7F9;display:grid;place-items:center;width:${s.w}px;height:${s.h}px;font-family:-apple-system,system-ui,sans-serif">` +
       `<div style="display:grid;justify-items:center;gap:18px"><div style="width:96px;height:96px;border-radius:22px;overflow:hidden">${svg.replace('<svg ', '<svg width="96" height="96" ')}</div>` +
-      `<div style="color:#F9F7F4;font-weight:700;font-size:20px;letter-spacing:-.01em">CCDV-F Field Lab</div>` +
-      `<div style="color:#93A7B2;font-size:13px">Claude Certified Developer</div></div></body></html>`
+      `<div style="color:#15181E;font-weight:700;font-size:20px;letter-spacing:-.01em">CCDV-F Field Lab</div>` +
+      `<div style="color:#5F6774;font-size:13px">Claude Certified Developer</div></div></body></html>`
   );
   const file = splashFile(s);
   await page.screenshot({ path: path.join(ROOT, 'public/icons', file) });

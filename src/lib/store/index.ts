@@ -187,6 +187,7 @@ export const Store = {
           confidence: d.confidence ?? {},
           checklist: d.checklist ?? {},
           prefs: d.prefs ?? {},
+          lessons: d.lessons && typeof d.lessons === 'object' ? d.lessons : {},
           'exam:history': d['exam:history'] ?? [],
         })
       );

@@ -1,0 +1,766 @@
+/* ==========================================================================
+   Calm reading layer, loaded last. Plain labels in sentence case, generous
+   line length and spacing, tables that turn into cards on a phone, and no
+   ornament that competes with the text.
+   ========================================================================== */
+
+body {
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+h1 {
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-size: 1.45rem;
+  font-weight: 650;
+}
+h3 {
+  font-size: 1.15rem;
+}
+p,
+li,
+td,
+th,
+dd,
+dt,
+summary {
+  overflow-wrap: break-word;
+}
+.prose {
+  max-width: 70ch;
+}
+.prose p,
+.prose li {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* Labels: small, sentence case, never all-caps mono. */
+.eyebrow {
+  font: 600 13px/1.4 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.callout-title {
+  font: 650 14.5px/1.35 var(--font-sans);
+}
+.tag {
+  font: 550 12.5px/1.2 var(--font-sans);
+  letter-spacing: 0;
+}
+.tag-dom {
+  color: var(--text-2);
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+.kpi-l {
+  font: 500 13px/1.35 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+/* Cards and callouts: one light border, no glow. */
+.panel,
+.card,
+.kpi,
+.callout {
+  box-shadow: none;
+}
+.callout {
+  border-left-width: 3px;
+  background: var(--surface-1);
+}
+
+/* The animated background is opt-in (Settings). */
+#lakehouse-grid {
+  display: none;
+}
+html.grid-on #lakehouse-grid {
+  display: block;
+}
+
+/* Confidence markers from the source notes: quiet, small, skippable. */
+.conf {
+  display: inline;
+  font: 500 12px/1.6 var(--font-sans);
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  white-space: normal;
+  overflow-wrap: break-word;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Tables in reading pages. On wide screens a normal table; text wraps inside
+   cells instead of forcing one long line. */
+.prose table.readable-table {
+  display: table;
+  width: 100%;
+  table-layout: auto;
+}
+.prose table.readable-table th {
+  white-space: normal;
+}
+.prose table.readable-table td {
+  min-width: 7rem;
+}
+
+/* On a phone, each row becomes a card of "label: value" lines, so no column
+   is ever squeezed into a narrow strip of text. */
+@media (max-width: 680px) {
+  body {
+    font-size: 17px;
+  }
+  .prose table.readable-table,
+  .prose table.readable-table tbody,
+  .prose table.readable-table tr,
+  .prose table.readable-table td {
+    display: block;
+    width: 100%;
+  }
+  .prose table.readable-table {
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .prose table.readable-table thead {
+    display: none;
+  }
+  .prose table.readable-table tr {
+    margin: 0 0 10px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-1);
+  }
+  .prose table.readable-table tbody tr:nth-child(even) {
+    background: var(--surface-1);
+  }
+  .prose table.readable-table td {
+    min-width: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .prose table.readable-table tr td:last-child {
+    border-bottom: 0;
+  }
+  .prose table.readable-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font: 600 12.5px/1.3 var(--font-sans);
+    color: var(--text-3);
+  }
+  .prose table.readable-table td[data-label='']::before {
+    content: none;
+  }
+}
+
+/* ---------------------------------------------------------- learn page -- */
+.course-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.progress-track {
+  flex: 1 1 200px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.progress-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
+}
+.course-start {
+  margin: 8px 0 36px;
+}
+.start-list,
+.lesson-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.start-item,
+.lesson-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.start-item {
+  flex-direction: column;
+  gap: 2px;
+}
+.start-item:hover,
+.lesson-row:hover {
+  border-color: var(--border-strong);
+}
+.start-title,
+.lesson-title {
+  font-weight: 650;
+  line-height: 1.35;
+}
+.start-blurb,
+.lesson-blurb {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.module {
+  margin: 0 0 36px;
+}
+.module-head {
+  margin-bottom: 14px;
+}
+.module-num {
+  margin: 0 0 2px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--accent-text);
+}
+.module-head h2 {
+  margin: 0 0 6px;
+}
+.module-why {
+  margin: 0 0 4px;
+  color: var(--text-2);
+}
+.module-count {
+  margin: 0;
+  font-size: 13.5px;
+}
+.module-count[data-complete] {
+  color: var(--ok);
+  font-weight: 600;
+}
+.lesson-dot {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+  border-radius: 50%;
+  font: 650 14px/1 var(--font-sans);
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.lesson-row[data-done] .lesson-dot {
+  color: transparent;
+  background: var(--ok);
+  border-color: var(--ok);
+  position: relative;
+}
+.lesson-row[data-done] .lesson-dot::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 15px;
+}
+.lesson-text {
+  flex: 1;
+  min-width: 0;
+}
+.lesson-min {
+  flex: 0 0 auto;
+  font-size: 13.5px;
+  margin-top: 4px;
+}
+.module-finish .btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* -------------------------------------------------------- lesson page -- */
+.lesson-head {
+  margin: 4px 0 24px;
+}
+.lesson-head h1 {
+  margin-bottom: 10px;
+}
+.lesson-head .lede {
+  font-size: 1.1rem;
+  color: var(--text-2);
+  margin-bottom: 8px;
+}
+.lesson-meta {
+  margin: 0;
+  font-size: 14px;
+}
+.quiet-link {
+  color: inherit;
+  text-decoration: none;
+}
+.quiet-link:hover {
+  color: var(--text-1);
+}
+.learn-box {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+  margin: 0 0 16px;
+}
+.learn-box h2 {
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+}
+.learn-box ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+}
+.lesson-toc {
+  margin: 0 0 28px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+}
+.lesson-toc summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lesson-toc ol {
+  margin: 10px 0 2px;
+  padding-left: 1.3em;
+  display: grid;
+  gap: 4px;
+}
+.lesson-body {
+  max-width: 70ch;
+}
+.lesson-section {
+  margin: 44px 0 0;
+  max-width: 70ch;
+}
+.lesson-section > h2 {
+  margin-bottom: 6px;
+}
+.trap-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.trap {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+}
+.trap h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.trap p {
+  margin: 0 0 6px;
+  color: var(--text-2);
+}
+.trap p:last-child {
+  margin-bottom: 0;
+}
+.trap-k {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-3);
+}
+.lesson-end {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.btn-lg {
+  min-height: 46px;
+  padding: 11px 20px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+[data-complete-lesson][aria-pressed='true'] {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.lesson-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 40px 0 20px;
+  max-width: 70ch;
+}
+.lesson-nav a {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.lesson-nav a:hover {
+  border-color: var(--border-strong);
+}
+.lesson-nav .ln-next {
+  text-align: right;
+}
+.ln-l {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.ln-t {
+  font-weight: 650;
+  line-height: 1.35;
+}
+.lesson-sources {
+  max-width: 70ch;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text-2);
+}
+.lesson-sources summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.lesson-sources ul {
+  margin: 10px 0 0;
+  padding-left: 1.2em;
+}
+@media (max-width: 560px) {
+  .lesson-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lesson-nav .ln-next {
+    text-align: left;
+    order: -1;
+  }
+}
+
+/* ------------------------------------------------------ drawer outline -- */
+.rail-mod,
+.rail-lesson-n {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 7px;
+  font: 600 12px/1 var(--font-sans);
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+.rail-obj[data-done] .rail-lesson-n {
+  color: #fff;
+  background: var(--ok);
+}
+.rail-obj {
+  gap: 10px;
+}
+
+/* ---------------------------------------------------------------- home -- */
+.continue-card {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-1);
+  margin: 0 0 16px;
+}
+.cc-step {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.cc-title {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+}
+.cc-blurb {
+  margin: 0 0 16px;
+  color: var(--text-2);
+}
+.cc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+}
+.continue-card .course-progress {
+  margin-top: 0;
+}
+.today {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 16px;
+}
+.today-exam p {
+  margin: 0;
+  color: var(--text-2);
+}
+.today-exam b {
+  color: var(--text-1);
+}
+.today-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.action {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.action:hover {
+  border-color: var(--border-strong);
+}
+.action-t {
+  font-weight: 650;
+  line-height: 1.3;
+}
+.action-s {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.today-note {
+  margin: 0;
+  font-size: 14px;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+  color: var(--text-2);
+  text-decoration: none;
+}
+.notice b {
+  color: var(--text-1);
+}
+.notice-accent {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface-1));
+}
+.notice-go {
+  margin-left: auto;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-3);
+}
+.home-modules {
+  margin-top: 32px;
+}
+.module-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.module-list a {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.module-list a:hover {
+  border-color: var(--border-strong);
+}
+.mod-n {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font: 650 14px/1 var(--font-sans);
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.mod-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.mod-title {
+  font-weight: 650;
+}
+.mod-why {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.mod-count {
+  flex: 0 0 auto;
+  font-size: 13px;
+  margin-top: 3px;
+}
+@media (max-width: 680px) {
+  .today-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .module-list a {
+    flex-wrap: wrap;
+  }
+  .mod-count {
+    flex: 1 0 100%;
+    margin: 0;
+    padding-left: 44px;
+  }
+  .lesson-row {
+    flex-wrap: wrap;
+  }
+  .lesson-min {
+    flex: 1 0 100%;
+    margin: 0;
+    padding-left: 46px;
+  }
+}
+
+/* ------------------------------------------------------- skill map -- */
+.skill-area h3 .faint {
+  font-weight: 500;
+  font-size: 0.85em;
+}
+.skill-stack {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 1.6em;
+}
+.skill-item {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-1);
+}
+.skill-item p {
+  margin: 0;
+}
+.skill-name {
+  font-weight: 650;
+  color: var(--text-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.skill-guide {
+  margin: 4px 0 10px !important;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.pill {
+  font: 600 12px/1 var(--font-sans);
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.skill-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Wrapping choice chips (practice filters) */
+.choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.choice-chips button {
+  font: 550 14px/1.3 var(--font-sans);
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  text-align: left;
+}
+.choice-chips button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-1));
+  color: var(--text-1);
+}
+
+/* Section chips on the exam page: wrap onto new lines instead of scrolling
+   sideways, so no label is ever cut off at the screen edge. */
+.jump {
+  position: static;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 8px;
+  padding: 4px 0 0;
+  margin-bottom: 4px;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.jump a {
+  font: 550 14px/1.3 var(--font-sans);
+  padding: 8px 12px;
+}
+.guide section {
+  scroll-margin-top: calc(var(--top-h) + 16px + env(safe-area-inset-top, 0px));
+}
+.prose.guide > section:first-child > h2:first-child {
+  margin-top: 28px;
+}
+
+/* The hidden attribute always wins. Without this, components that set
+   display (the install card, for one) stay on screen after they are hidden. */
+[hidden] {
+  display: none !important;
+}

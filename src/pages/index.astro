@@ -1,69 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
 import HomeDashboard from '../islands/HomeDashboard.tsx';
-import PipelineMap from '../components/PipelineMap.astro';
-import { DOMAINS, WEIGHTS_V11, MOCK_COMPOSITION_V11 } from '../lib/blueprint';
+import { courseView, COURSE } from '../lib/course-view';
 import { allQuestions } from '../lib/bank/bank';
 
 const base = import.meta.env.BASE_URL;
 const bank = allQuestions().filter((q) => q.status !== 'retired');
 const poolSizes: Record<string, number> = {};
 for (const q of bank) poolSizes[q.objective] = (poolSizes[q.objective] ?? 0) + 1;
-// v1.1 (Dec 7, 2026) is the exam anyone booking now will sit, so it leads.
-const domains = [...DOMAINS].sort((a, b) => WEIGHTS_V11[b.n] - WEIGHTS_V11[a.n] || b.weight - a.weight);
-const maxW = Math.max(...DOMAINS.map((d) => Math.max(d.weight, WEIGHTS_V11[d.n])));
+const lessons = await courseView(base);
+const first = lessons[0];
 ---
-<Base title="Home" grid="full">
-  <header class="home-head">
-    <p class="eyebrow">Claude Certified Developer · Foundations</p>
-    <h1>Field Lab</h1>
-    <p class="lede home-lede">Pass at 720 of 1000, with no per-domain minimum. Study where the items are.</p>
+<Base title="Home" narrow>
+  <script type="application/json" id="course-data" set:html={JSON.stringify(lessons)} />
+  <header class="page-head home-head">
+    <p class="eyebrow">Claude Certified Developer – Foundations</p>
+    <h1>Your study plan</h1>
+    <p class="lede">Work through the lessons in order, check yourself as you go, and finish with timed mock exams.</p>
   </header>
+
+  <section class="continue-card" data-continue aria-label="Continue learning">
+    <p class="cc-step faint" data-c-step>Lesson 1 of {lessons.length} · {first.module}</p>
+    <h2 class="cc-title" data-c-title>{first.title}</h2>
+    <p class="cc-blurb" data-c-blurb>{first.blurb}</p>
+    <div class="cc-foot">
+      <a class="btn btn-primary btn-lg" href={first.href} data-c-link><span data-c-go>Start the first lesson</span></a>
+      <a class="quiet-link" href={`${base}learn/`}>See all lessons</a>
+    </div>
+    <div class="course-progress">
+      <div class="progress-track" aria-hidden="true"><i data-course-bar></i></div>
+      <span class="faint" data-course-count>0 of {lessons.length} lessons done</span>
+    </div>
+  </section>
 
   <HomeDashboard client:load base={base} poolSizes={poolSizes} bankSize={bank.length} />
 
-  <a class="news-card" href={`${base}exam-update/`}>
-    <span class="news-tag">Dec 7, 2026</span>
-    <span class="news-body">
-      <b>The exam changes to 70 items and new weights.</b>
-      <span>D2 drops to 20%, Eval and Debugging rises to 10%, Claude Code to 8%. Your appointment date decides the version.</span>
-    </span>
-    <span class="news-go" aria-hidden="true">›</span>
+  <a class="notice" href={`${base}exam-update/`}>
+    <span><b>The exam format changes on December 7.</b> 70 questions instead of 53, with more weight on agents, prompting, testing and Claude Code.</span>
+    <span class="notice-go" aria-hidden="true">›</span>
   </a>
 
-  <div class="sec-row">
-    <h2>Domains</h2>
-    <span class="faint">bars: v1.1 weight · v1.0 in grey</span>
-  </div>
-  <div class="dom-list">
-    {domains.map((d) => (
-      <a class="dom-row" href={`${base}domain/${d.n}/`} data-d={d.n}>
-        <span class="dom-n">D{d.n}</span>
-        <span class="dom-main">
-          <span class="dom-name">{d.name}</span>
-          <span class="dom-bars" aria-hidden="true">
-            <i class="b11" style={`width:${(WEIGHTS_V11[d.n] / maxW) * 100}%`}></i>
-            <i class="b10" style={`width:${(d.weight / maxW) * 100}%`}></i>
-          </span>
-          <span class="dom-meta faint">{d.objectives.length} objective{d.objectives.length === 1 ? '' : 's'} · ≈{MOCK_COMPOSITION_V11[d.n]} of 70 items</span>
-        </span>
-        <span class="dom-w">
-          <span class="num">{WEIGHTS_V11[d.n]}%</span>
-          <span class="faint num">v1.0 {d.weight}%</span>
-        </span>
-      </a>
-    ))}
-  </div>
-
-  <div class="sec-row">
-    <h2>Study path</h2>
-  </div>
-  <PipelineMap />
-
-  <div class="callout callout-key" style="margin-top:28px">
-    <p class="callout-title">The strategy in three lines</p>
-    <p><strong>From Dec 7 (v1.1):</strong> Domains 1 and 6 together (32%) outweigh Domain 2 (20%). Domains 3 and 4 rise to 18%, about 13 of 70 items, so evaluation design, trace diagnosis and Claude Code customization need real study.</p>
-    <p><strong>Before Dec 7 (v1.0):</strong> Domain 2 is 33.1%, and Claude Application Design at 8.6% is the heaviest objective.</p>
-    <p><strong>Both:</strong> one buried constraint decides most items, and a "must" or "always" points to a deterministic control, never a prompt.</p>
-  </div>
+  <section class="home-modules" aria-labelledby="modules-h">
+    <h2 id="modules-h">The course</h2>
+    <ol class="module-list">
+      {COURSE.map((m, i) => (
+        <li>
+          <a href={`${base}learn/#${m.id}`}>
+            <span class="mod-n" aria-hidden="true">{i + 1}</span>
+            <span class="mod-text">
+              <span class="mod-title">{m.title}</span>
+              <span class="mod-why">{m.why}</span>
+            </span>
+            <span class="mod-count faint" data-module-lessons={m.lessons.map((l) => l.id).join(',')}>0 of {m.lessons.length} done</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
 </Base>

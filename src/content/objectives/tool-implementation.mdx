@@ -63,7 +63,7 @@ authored: true
 
 This objective tests whether you can build the code on both sides of a tool call. Claude never executes anything: it reads tool definitions, emits a `tool_use` block, and stops. Everything after that is yours: finding the handler, injecting credentials, enforcing a timeout, asking a human, catching the failure, and returning a `tool_result` the model can act on. Nearly every item asks which side of that boundary a responsibility sits on.
 
-At 4.4% this is two or three items, the largest objective in Domain 8. Expect one deciding detail: a tool that "throws", a destructive action that "must" be confirmed, an agent that "keeps choosing the wrong tool", a catalog "grown to 80 tools", a schema Anthropic wrote. Distractors move a responsibility to the wrong layer: a prompt where code is required, a model upgrade where a description fix is needed, an exception where a result is needed.
+At 4.4% this is two or three items, the largest topic in the tools and MCP area. Expect one deciding detail: a tool that "throws", a destructive action that "must" be confirmed, an agent that "keeps choosing the wrong tool", a catalog "grown to 80 tools", a schema Anthropic wrote. Distractors move a responsibility to the wrong layer: a prompt where code is required, a model upgrade where a description fix is needed, an exception where a result is needed.
 
 **Scope boundary.**
 
