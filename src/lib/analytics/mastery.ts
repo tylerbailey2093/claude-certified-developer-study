@@ -6,7 +6,7 @@
 // Readiness combines mastery with coverage across each objective's items and
 // weights by the blueprint. It is an estimate for steering study time, not a
 // prediction of the scaled score; the real scaling is not published.
-import { OBJECTIVES } from '../blueprint';
+import { OBJECTIVES, objectiveWeight, type GuideVersion } from '../blueprint';
 import type { Attempt } from '../store/schema';
 
 export const HALF_LIFE_DAYS = 14;
@@ -35,7 +35,8 @@ export type Readiness = {
 export function objectiveMastery(
   attempts: Attempt[],
   poolSizes: Record<string, number>,
-  now = Date.now()
+  now = Date.now(),
+  version: GuideVersion = 'v1.0'
 ): ObjectiveMastery[] {
   return OBJECTIVES.map((o) => {
     const mine = attempts.filter((a) => a.o === o.id);
@@ -52,7 +53,7 @@ export function objectiveMastery(
     const coverageTarget = Math.max(1, Math.min(8, pool));
     return {
       objective: o.id,
-      weight: o.weight,
+      weight: objectiveWeight(o.id, version),
       attempts: mine.length,
       recentCorrect: correctRecent.size,
       accuracy: mine.length ? mine.reduce((s, a) => s + a.ok, 0) / mine.length : null,
@@ -62,8 +63,13 @@ export function objectiveMastery(
   });
 }
 
-export function readiness(attempts: Attempt[], poolSizes: Record<string, number>, now = Date.now()): Readiness {
-  const objectives = objectiveMastery(attempts, poolSizes, now);
+export function readiness(
+  attempts: Attempt[],
+  poolSizes: Record<string, number>,
+  now = Date.now(),
+  version: GuideVersion = 'v1.0'
+): Readiness {
+  const objectives = objectiveMastery(attempts, poolSizes, now, version);
   const total = objectives.reduce((s, o) => s + o.weight, 0);
   const score = objectives.reduce((s, o) => s + o.weight * o.mastery * (0.7 + 0.3 * o.coverage), 0) / total;
   const n = attempts.length;

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Store } from '../lib/store';
 import { useHydrated, useStore } from '../lib/store/react';
+import { activeVersion } from '../lib/blueprint';
 
 export default function Settings() {
   const hydrated = useHydrated();
@@ -10,6 +11,7 @@ export default function Settings() {
   const attempts = useStore('attempts');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [usage, setUsage] = useState('');
+  const standalone = typeof window !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -78,13 +80,38 @@ export default function Settings() {
       </div>
 
       <div className="panel">
-        <div className="panel-head"><h3>Exam date</h3></div>
-        <label className="field" style={{ maxWidth: 260 }}>
-          Booked for
-          <input type="date" value={prefs.examDate ?? ''} onChange={(e) => Store.setPrefs({ examDate: e.target.value || undefined })} />
-        </label>
+        <div className="panel-head"><h3>Your exam</h3><span className="faint">studying for {activeVersion(prefs)}</span></div>
+        <div className="settings-row">
+          <label className="field" style={{ maxWidth: 260 }}>
+            Booked for
+            <input id="exam-date" type="date" value={prefs.examDate ?? ''} onChange={(e) => Store.setPrefs({ examDate: e.target.value || undefined })} />
+          </label>
+          <label className="field">Exam guide version
+            <span className="seg">
+              {(['auto', 'v1.0', 'v1.1'] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={(prefs.examVersion ?? 'auto') === v} onClick={() => Store.setPrefs({ examVersion: v })}>
+                  {v === 'auto' ? 'by date' : v}
+                </button>
+              ))}
+            </span>
+          </label>
+        </div>
         <p className="faint" style={{ fontSize: 13, margin: '10px 0 0' }}>
-          With a date set, review intervals shrink so every missed item comes back at least once before exam day.
+          Appointments before Dec 7, 2026 sit v1.0 (53 items); from Dec 7, v1.1 (70 items, new weights). "By date" follows your booking,
+          and uses v1.1 when no date is set. The version drives exam-weighted practice, readiness, progress and the default simulator.
+          With a date set, review intervals also shrink so every missed item comes back before exam day.
+        </p>
+      </div>
+
+      <div className="panel" id="install">
+        <div className="panel-head"><h3>Install as an app</h3><span className="faint">{standalone ? 'installed' : 'works offline once installed'}</span></div>
+        <ol className="install-steps">
+          <li><b>iPhone and iPad (Safari):</b> tap <span className="kbd-ish">Share</span>, scroll, then <span className="kbd-ish">Add to Home Screen</span>, and keep "Open as Web App" on.</li>
+          <li><b>Android (Chrome):</b> menu ⋮, then <span className="kbd-ish">Install app</span>.</li>
+          <li><b>Mac or PC (Chrome, Edge):</b> the install icon in the address bar.</li>
+        </ol>
+        <p className="faint" style={{ fontSize: 13, margin: '10px 0 0' }}>
+          Installed, the app opens full screen, works in airplane mode, and Safari is far less likely to clear your progress.
         </p>
       </div>
 

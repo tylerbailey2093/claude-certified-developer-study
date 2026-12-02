@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Guide from '../partials/exam-guide.mdx';
+import { V11_EFFECTIVE } from '../lib/blueprint';
+
+const base = import.meta.env.BASE_URL;
+const sections = [
+  ['at-a-glance', 'At a glance'],
+  ['weights', 'Weights'],
+  ['items', 'Items & pacing'],
+  ['register', 'Register'],
+  ['exam-day', 'Exam day'],
+  ['after', 'Results & renewal'],
+  ['family', 'Cert family'],
+  ['news', "What's new"],
+  ['faq', 'FAQ'],
+];
+---
+<Base title="Exam guide" crumbs={[{ label: 'Exam guide' }]} grid="dim">
+  <header class="page-head">
+    <p class="eyebrow">CCDV-F · official guide, current and Dec 7 editions</p>
+    <h1>Exam guide</h1>
+    <p class="lede">Everything about the exam itself: format, weights, registration, exam-day rules, retakes, renewal and the latest changes. Study content lives in the domains.</p>
+    <p class="guide-switch faint" data-switch={V11_EFFECTIVE}></p>
+  </header>
+  <nav class="jump" aria-label="Sections">
+    {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+  <article class="prose guide">
+    <Guide />
+  </article>
+  <script>
+    // Days until the Dec 7 switch, computed on the device so the cached app stays right.
+    const el = document.querySelector<HTMLElement>('[data-switch]');
+    if (el) {
+      const days = Math.ceil((Date.parse(el.dataset.switch + 'T00:00:00') - Date.now()) / 86400000);
+      el.textContent = days > 0 ? `v1.1 takes effect in ${days} day${days === 1 ? '' : 's'}.` : 'v1.1 is in effect.';
+    }
+  </script>
+</Base>

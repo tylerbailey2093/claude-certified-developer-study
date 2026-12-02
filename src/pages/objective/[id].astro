@@ -4,7 +4,7 @@ import { getCollection, render } from 'astro:content';
 import ConfidenceRating from '../../islands/ConfidenceRating.tsx';
 import PracticeHub from '../../islands/PracticeHub.tsx';
 import { questionsFor } from '../../lib/bank/bank';
-import { DOMAINS, OBJECTIVE_BY_ID } from '../../lib/blueprint';
+import { DOMAINS, OBJECTIVE_BY_ID, objectiveWeight } from '../../lib/blueprint';
 import { mdxComponents } from '../../components/mdx';
 
 export async function getStaticPaths() {
@@ -60,11 +60,11 @@ const tabs = [
     <p class="eyebrow">Domain {data.domain} · {domain.name}</p>
     <h1>{data.name}</h1>
     <div class="btn-row" style="gap:8px">
-      <span class="tag tag-dom">{data.weight}% of the exam</span>
-      <span class="tag">#{rank} of 25 by weight</span>
-      <span class="tag">≈{(data.weight * 0.53).toFixed(1)} items per exam</span>
+      <span class="tag tag-dom">v1.1 ≈{objectiveWeight(data.id, 'v1.1')}% · ≈{(objectiveWeight(data.id, 'v1.1') * 0.6).toFixed(1)} of 60 scored</span>
+      <span class="tag">v1.0 {data.weight}% · ≈{(data.weight * 0.53).toFixed(1)} of 53</span>
+      <span class="tag">#{rank} of 25 by v1.0 weight</span>
       <span class="tag">{items.length} practice items{multi ? ` · ${multi} multi-response` : ''}</span>
-      {data.hot && <span class="tag tag-accent">Heaviest objective on the exam</span>}
+      {data.hot && <span class="tag tag-accent">Heaviest objective on v1.0</span>}
     </div>
   </header>
 

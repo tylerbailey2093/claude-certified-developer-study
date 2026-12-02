@@ -10,7 +10,7 @@ import { loadBank } from '../lib/bank/load';
 import { drawExam, optionOrder } from '../lib/bank/sampler';
 import { mulberry32, newSeed } from '../lib/bank/shuffle';
 import type { Question } from '../lib/bank/schema';
-import { DOMAINS, OBJECTIVE_BY_ID, domainName } from '../lib/blueprint';
+import { DOMAINS, OBJECTIVE_BY_ID, activeVersion, domainName, type GuideVersion } from '../lib/blueprint';
 import { Store } from '../lib/store';
 import { useHydrated, useStore } from '../lib/store/react';
 import {
@@ -45,6 +45,7 @@ function reducer(s: ExamSession | null, a: ExamAction | { type: 'LOAD'; s: ExamS
 export default function ExamSimulator({ base = '/' }: Props) {
   const hydrated = useHydrated();
   const history = useStore('exam:history');
+  const version = activeVersion(useStore('prefs'));
   const [session, dispatch] = useReducer(reducer, null);
   const [bank, setBank] = useState<Question[] | null>(null);
   const [error, setError] = useState('');
@@ -152,11 +153,11 @@ export default function ExamSimulator({ base = '/' }: Props) {
     }
   }, [running, remaining, session]);
 
-  const start = (mode: ExamMode) => {
+  const start = (mode: ExamMode, ver?: GuideVersion) => {
     if (!bank) return;
     const seed = Number(new URLSearchParams(location.search).get('seed')) || newSeed();
     const rng = mulberry32(seed);
-    const items = drawExam(bank, { rng, seen: Store.seenIds() }, MODE_CONFIG[mode].items, MODE_CONFIG[mode].version);
+    const items = drawExam(bank, { rng, seen: Store.seenIds() }, MODE_CONFIG[mode].items, mode === 'mini' ? (ver ?? version) : MODE_CONFIG[mode].version);
     const order = Object.fromEntries(items.map((q) => [q.id, optionOrder(q, rng)]));
     archived.current = null;
     setViewRecord(null);
@@ -239,6 +240,7 @@ export default function ExamSimulator({ base = '/' }: Props) {
       <Intro
         history={history}
         bankSize={bank.length}
+        version={version}
         onStart={start}
         onView={(r) => setViewRecord(r)}
       />
@@ -407,24 +409,38 @@ function ReviewGrid({ session, onPick }: { session: ExamSession; onPick: (i: num
   );
 }
 
-function Intro({ history, bankSize, onStart, onView }: { history: ExamRecord[]; bankSize: number; onStart: (m: ExamMode) => void; onView: (r: ExamRecord) => void }) {
+const MODES_BY_VERSION: Record<GuideVersion, ExamMode[]> = {
+  'v1.1': ['strict70', 'practice70', 'mini'],
+  'v1.0': ['strict', 'practice', 'mini'],
+};
+
+function Intro({ history, bankSize, version, onStart, onView }: { history: ExamRecord[]; bankSize: number; version: GuideVersion; onStart: (m: ExamMode, v: GuideVersion) => void; onView: (r: ExamRecord) => void }) {
   const recent = [...history].reverse().slice(0, 10);
+  const [shown, setShown] = useState<GuideVersion>(version);
+  useEffect(() => setShown(version), [version]);
   return (
     <div className="stack">
+      <div className="seg seg-lg" role="group" aria-label="Exam version">
+        {(['v1.1', 'v1.0'] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={shown === v} onClick={() => setShown(v)}>
+            {v === 'v1.1' ? 'v1.1 · from Dec 7' : 'v1.0 · to Dec 6'}{v === version ? ' · yours' : ''}
+          </button>
+        ))}
+      </div>
       <div className="cards">
-        {(Object.keys(MODE_CONFIG) as ExamMode[]).map((m) => (
+        {MODES_BY_VERSION[shown].map((m) => (
           <div className="card" key={m}>
             <p className="eyebrow">{MODE_CONFIG[m].items} items · {MODE_CONFIG[m].minutes} min</p>
             <h3>{MODE_CONFIG[m].label}</h3>
             <p>
               {m === 'strict' && 'Exactly like exam day: no pause, timer runs on reload. The real readiness check.'}
               {m === 'practice' && 'Full length and blueprint-weighted, but you can pause. Good for a first run.'}
-              {m === 'mini' && 'A 20-item, 45-minute slice. Fits a lunch break.'}
+              {m === 'mini' && `A 20-item, 45-minute slice drawn by the ${shown} weights. Fits a lunch break.`}
               {m === 'strict70' && 'The Dec 7, 2026 format: 70 items in 120 minutes (1.71 min each), drawn by the v1.1 domain weights. No pause.'}
               {m === 'practice70' && 'v1.1 format and weights, pausable. Use it to learn the faster pace.'}
             </p>
             <div className="btn-row" style={{ marginTop: 12 }}>
-              <button className="btn btn-run" onClick={() => onStart(m)}>▶ Start</button>
+              <button className="btn btn-run" onClick={() => onStart(m, shown)}>▶ Start</button>
             </div>
           </div>
         ))}

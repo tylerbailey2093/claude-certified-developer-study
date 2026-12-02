@@ -53,7 +53,20 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   wb.addEventListener('activated', (e) => {
     if (!e.isUpdate && !e.isExternal) {
       // First install: everything is now cached for offline use.
-      toast('Saved for offline use. Install it from your browser menu to keep progress safe.');
+      const ios = document.documentElement.classList.contains('ios');
+      const installed = document.documentElement.classList.contains('standalone');
+      // On iPhone Safari the install sheet already says this; don't stack two notes.
+      if (ios && !installed) {
+        navigator.storage?.persist?.();
+        return;
+      }
+      toast(
+        installed
+          ? 'Saved for offline use. Everything works in airplane mode.'
+          : ios
+            ? 'Saved for offline use. On iPhone: Share, then Add to Home Screen.'
+            : 'Saved for offline use. Install it from your browser menu to keep progress safe.'
+      );
       navigator.storage?.persist?.();
     }
   });

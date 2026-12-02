@@ -82,8 +82,28 @@ export const MOCK_COMPOSITION_V11: Record<number, number> = Object.fromEntries(
 );
 export const V11_SKILLS = v11.skills;
 /** Which guide version applies to an exam on this date (YYYY-MM-DD). */
-export function guideVersionFor(date?: string): 'v1.0' | 'v1.1' {
+export type GuideVersion = 'v1.0' | 'v1.1';
+export function guideVersionFor(date?: string): GuideVersion {
   return date && date < V11_EFFECTIVE ? 'v1.0' : 'v1.1';
+}
+/** The version to study for: an explicit choice, else the one the exam date implies (v1.1 when no date is set). */
+export function activeVersion(prefs: { examVersion?: 'auto' | GuideVersion; examDate?: string }): GuideVersion {
+  return prefs.examVersion && prefs.examVersion !== 'auto' ? prefs.examVersion : guideVersionFor(prefs.examDate);
+}
+/** Domain weight (%) under a guide version. */
+export function domainWeight(n: number, version: GuideVersion): number {
+  return version === 'v1.1' ? WEIGHTS_V11[n] : (DOMAINS.find((d) => d.n === n)?.weight ?? 0);
+}
+/**
+ * Objective weight (%) under a guide version. v1.1 publishes domain weights
+ * only, so each objective keeps its v1.0 share of its domain.
+ */
+export function objectiveWeight(id: string, version: GuideVersion): number {
+  const o = OBJECTIVE_BY_ID.get(id);
+  if (!o) return 0;
+  if (version === 'v1.0') return o.weight;
+  const d = DOMAINS.find((x) => x.n === o.domain)!;
+  return Math.round(((WEIGHTS_V11[o.domain] * o.weight) / d.weight) * 100) / 100;
 }
 
 export function domainName(n: number): string {
