@@ -764,3 +764,26 @@ html.grid-on #lakehouse-grid {
 [hidden] {
   display: none !important;
 }
+
+/* Developer Professional page: skill cards with study notes */
+.pro-area {
+  margin-top: 32px;
+}
+.pro-area h3 .faint {
+  font-weight: 500;
+  font-size: 0.85em;
+}
+.pro-know-h {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-3);
+  margin: 12px 0 4px !important;
+}
+.prose .pro-know {
+  margin: 0 0 4px;
+  padding-left: 1.1em;
+  font-size: 15.5px;
+}
+.prose .pro-know li {
+  margin: 5px 0;
+}

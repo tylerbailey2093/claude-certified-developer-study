@@ -1,0 +1,59 @@
+import Callout from '../components/mdx/Callout.astro';
+
+<section id="brief">
+
+## The exam in brief
+
+Everything in this section comes from the official Developer Professional exam guide, version 1.0, effective November 2026 **[Certain]**.
+
+- **Two hours, 70 questions, 60 of which count.** The ten trial questions are not marked, so answer every one. Questions are scenarios with one or more answers, and they always say how many to pick.
+- **Pass mark: 720 out of 1,000.** Your total decides it. The per-area percentages on your score report are feedback only.
+- **$175 per attempt.** Partner discounts apply at checkout.
+- **No prerequisites.** Foundations is recommended preparation, not a requirement.
+- **Foundations is assumed knowledge.** The guide says so directly in its preparation section.
+- **Valid for 12 months,** with a free online renewal if you renew on time.
+- **Same booking, retake and exam-day rules as Foundations.** Waits of 14, 30 and 90 days after each failed attempt, at most 4 attempts in 12 months. The limits apply per exam.
+
+</section>
+
+<section id="when">
+
+## Should you take it now?
+
+The guide describes the candidate it is written for: someone who owns Claude systems in production, and who has *"built and deployed at least one tool-using agent in production rather than only an LLM-backed chatbot or summarizer."* Its preparation list asks you to operate one, with tracing, SLOs, an eval suite that gates releases, guardrails and an incident practice.
+
+<Callout type="key" title="The recommendation">
+Pass Foundations first, then book Professional 4 to 6 weeks later and use the gap to run a small agent in production (see [How to prepare](#prepare)). Go straight to Professional only if both of these are true:
+
+1. You have operated a tool-using Claude agent in production: debugged it from traces, handled an incident, and run evals on real traffic.
+2. You already score 800 or more on full mock exams in the new Foundations format.
+</Callout>
+
+Why this order:
+
+- **Foundations is the floor.** Professional questions assume you know it, so any Foundations gap costs you on both exams.
+- **A failed attempt is expensive.** $175 and a 14-day wait, with nothing earned. Foundations costs $125 and banks a credential on the way.
+- **The new Foundations exam is a bridge.** Its trace-reading and debugging questions are the same skills Professional builds on.
+
+</section>
+
+<section id="covers">
+
+## What it covers
+
+Eight areas. Where Foundations asks how to build something, Professional asks how to run it: keep it reliable, watch it, debug it, measure it and secure it at scale.
+
+| Area | Share of the exam |
+|---|---|
+| Production integration and retrieval | 20% |
+| Agent architecture and orchestration | 17% |
+| Observability and monitoring | 12% |
+| Evaluation engineering | 12% |
+| Guardrails and production security | 11% |
+| Debugging and incident response | 10% |
+| Running fleets of coding agents | 10% |
+| Cost and latency at scale | 8% |
+
+Each area is broken down below into the skills the guide lists, with the Foundations lessons it builds on and the extra knowledge it expects.
+
+</section>

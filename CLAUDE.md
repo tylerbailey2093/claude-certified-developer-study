@@ -155,7 +155,7 @@ resource guarantees a pass. The recommended combination:
 Astro 5 static site ("CCDV-F Field Lab"), deployed to GitHub Pages by `.github/workflows/pages.yml`.
 
 ```
-blueprint.json                 v2: 25 objectives with ids, verbatim guide text, 144 sub-skills
+blueprint.json                 v2: 25 objectives with ids, verbatim guide text, 144 sub-skills; `professional` = CCDV-P guide v1.0 (8 areas, 25 skills)
 src/content/objectives/*.mdx   one page per objective (spec: docs/authoring/AUTHORING_SPEC.md)
 src/content/labs/*.mdx         GENERATED from labs/*.ipynb + labs/annotations (scripts/build_labs.ts)
 src/data/questions/<id>.json   question bank v2, one file per objective (+ retired.json)

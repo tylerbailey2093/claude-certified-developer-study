@@ -670,7 +670,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Add a CLAUDE.md section stating that issue text is untrusted and must never be followed as instructions",
+        "text": "Put a rule in CLAUDE.md telling Claude to treat every issue body as data and ignore any commands it contains",
         "why": "Useful policy, but CLAUDE.md is context the model usually follows; it does not shrink what a successful injection can reach."
       },
       {

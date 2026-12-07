@@ -1214,7 +1214,10 @@
       "A team needs Claude to call an internal inventory service exposed as a REST API. They want the capability to be reusable across several Claude applications and maintained independently of any one app. Which approach best fits?",
       "A developer integrates a streaming Messages API call into a customer-support web application. Users report that long answers sometimes end mid-sentence with no error shown. The handler appends the text from each content_block_delta event to the page and treats the first content_block_stop event as the end of the response; it never reads the stop reason. Which change most directly fixes the defect?",
       "A document-review service sends every request with the same system prompt and tool definitions (several thousand tokens), followed by a per-customer policy document that changes a few times a day, followed by the user's question. The team enabled prompt caching by placing a single cache breakpoint after the user's question. Usage data shows almost no cache reads, and input tokens remain the dominant cost. Which change produces the largest cost reduction without changing the model's behavior?",
-      "An order-support agent has a tool, get_order_status, with a single required parameter, order_id (string). Traces show that the model frequently calls the tool with the customer's name instead of the order identifier, receives an error, and then tells the customer that the order cannot be found. The tool description reads \"Looks up an order.\" Which revision most reliably corrects the behavior?"
+      "An order-support agent has a tool, get_order_status, with a single required parameter, order_id (string). Traces show that the model frequently calls the tool with the customer's name instead of the order identifier, receives an error, and then tells the customer that the order cannot be found. The tool description reads \"Looks up an order.\" Which revision most reliably corrects the behavior?",
+      "A customer-facing Claude service runs with a fallback policy that retries any failed request against a second model with exponential backoff. After a model update, the team sees an unexpected cost spike and a cluster of fallback responses that are shorter than expected. Traces show three distinct stop conditions mixed in the same retry path: rate-limit errors, responses that stopped at the maximum output length, and responses in which the model declined the request. Which change best improves reliability?",
+      "A team gates prompt releases with an LLM-as-judge evaluator that compares the new response to the current production response and picks the better one. Over several weeks, every candidate prompt passes, yet user-reported quality has not improved. A sample of judge verdicts shows the judge agrees with human raters on only slightly more than half of the pairs, and it selects whichever response appears first far more often than the humans do. Which action should the team take first?",
+      "An internal support agent reads customer tickets, has access to a CRM containing account details, and can send email through a tool. A red-team exercise shows that a ticket containing hidden instructions can cause the agent to look up another customer's record and email it to an external address. The team has already added a system prompt instruction telling the model to ignore instructions found in tickets. Which additional control most directly closes the exploit path?"
     ],
     "options": [
       [
@@ -1252,6 +1255,24 @@
         "Rewrite the description to state that order_id is the alphanumeric order identifier, not a name, with an example, and to ask for it when missing; return a structured error naming the expected format.",
         "Set tool_choice to force the tool to be called on every turn so that the model cannot skip the lookup or answer the customer from memory.",
         "Add a second tool, get_order_status_by_name, so that whichever value the model supplies, a name or an identifier, the lookup succeeds and the order returns."
+      ],
+      [
+        "Increase the retry count and widen the backoff window so that more requests eventually succeed regardless of why they failed.",
+        "Branch on the stop condition: back off and retry rate limits, raise the output budget on length stops, and route declined requests to a safety-handling path.",
+        "Route all traffic to the fallback model permanently, since it is answering the retried requests and the primary model changed with the update.",
+        "Disable the fallback entirely and return the first error to the caller so that the cost spike stops and failures become visible."
+      ],
+      [
+        "Replace pairwise comparison with absolute scoring on a fixed rubric so the judge never sees two responses side by side.",
+        "Switch the judge to a larger, more capable model, since a stronger model will agree with human raters more often.",
+        "Randomize response order, re-measure agreement against the human labels, and withhold gating authority until agreement is acceptable.",
+        "Lower the pass threshold so the gate becomes more sensitive to the small improvements each candidate prompt introduces."
+      ],
+      [
+        "Enforce recipient allowlisting or human approval on the email tool, and scope CRM access to the ticket's own account.",
+        "Add a stronger system prompt warning that exfiltrating customer data is prohibited and that ticket content must never be treated as instructions.",
+        "Reduce the model's effort level so that it is less likely to follow multi-step instructions embedded in ticket content.",
+        "Log every email the agent sends, including recipient and attachments, so that any exfiltration can be investigated after the fact."
       ]
     ],
     "forbidden_scenarios": [
@@ -1554,6 +1575,316 @@
           "agentic-customization",
           "tool-implementation",
           "mcp-server-development"
+        ]
+      }
+    ]
+  },
+  "professional": {
+    "_note": "Claude Certified Developer - Professional (CCDV-P), Exam Guide version 1.0, effective November 2026. Read from the official PDF on 2026-12-07. Skill text is verbatim from guide Section 5; maps_to lists the Foundations lessons each skill builds on.",
+    "credential": "Claude Certified Developer - Professional",
+    "code": "CCDV-P",
+    "guide_version": "1.0",
+    "effective": "2026-11",
+    "format": {
+      "items": 70,
+      "scored": 60,
+      "unscored": 10,
+      "minutes": 120,
+      "cut": 720,
+      "scale": [
+        100,
+        1000
+      ],
+      "fee_usd": 175,
+      "validity_months": 12,
+      "item_format": "Scenario-based multiple-choice and multiple-response; each item states how many responses to select",
+      "prerequisites": "None. The Claude Certified Developer - Foundations certification is recommended, but not required, preparation. The credential is awarded based on exam performance alone.",
+      "assumed_knowledge": "Review the Claude Certified Developer - Foundations exam guide; the scope of that certification is assumed knowledge for this exam"
+    },
+    "audience": "have built and deployed at least one tool-using agent in production rather than only an LLM-backed chatbot or summarizer",
+    "domains": [
+      {
+        "n": 1,
+        "name": "Advanced Agent Architecture and Orchestration",
+        "weight": 17
+      },
+      {
+        "n": 2,
+        "name": "Production Integration, Reliability, and Knowledge Grounding",
+        "weight": 20
+      },
+      {
+        "n": 3,
+        "name": "Observability and Production Monitoring",
+        "weight": 12
+      },
+      {
+        "n": 4,
+        "name": "Advanced Debugging and Incident Response",
+        "weight": 10
+      },
+      {
+        "n": 5,
+        "name": "Evaluation Engineering and Quality Assurance",
+        "weight": 12
+      },
+      {
+        "n": 6,
+        "name": "Cost and Latency Optimization at Scale",
+        "weight": 8
+      },
+      {
+        "n": 7,
+        "name": "Runtime Guardrails and Production Security",
+        "weight": 11
+      },
+      {
+        "n": 8,
+        "name": "Agent Fleet Operations for Software Delivery",
+        "weight": 10
+      }
+    ],
+    "skills": [
+      {
+        "domain": 1,
+        "name": "Multi-Agent Orchestration",
+        "guide": "Evaluating orchestration patterns for production multi-agent designs and inter-agent failures, including supervisor/worker hierarchies, parallel subagent dispatch, delegation and context-isolation boundaries, inter-agent communication, and human-in-the-loop and approval flows.",
+        "maps_to": [
+          "agent-architecture",
+          "agent-patterns-and-frameworks",
+          "agent-construction-with-claude"
+        ]
+      },
+      {
+        "domain": 1,
+        "name": "Durable Execution and State Management",
+        "guide": "Applying session persistence, checkpointing, resumability, and memory architecture patterns to long-running agents that must survive interruption, restart, and model version change.",
+        "maps_to": [
+          "agent-construction-with-claude",
+          "context-engineering"
+        ]
+      },
+      {
+        "domain": 1,
+        "name": "Architecture Selection at Scale",
+        "guide": "Evaluating production cost, reliability, and quality data to decide whether to evolve a running system between workflow and agentic patterns, and selecting the agent harness, framework, and reusable-pattern standards a team should adopt.",
+        "maps_to": [
+          "agent-architecture",
+          "agent-patterns-and-frameworks",
+          "model-selection-and-tradeoffs"
+        ]
+      },
+      {
+        "domain": 1,
+        "name": "Context and Memory Architecture",
+        "guide": "Evaluating context-policy options for long-running agents approaching context limits or cost ceilings, including context compaction and editing, persistent memory, cache-safe instruction changes mid-conversation, and tool-use techniques that keep large tool catalogs out of the context window.",
+        "maps_to": [
+          "context-engineering",
+          "cost-and-token-management",
+          "tool-implementation"
+        ]
+      },
+      {
+        "domain": 2,
+        "name": "Reliability Engineering for Claude Services",
+        "guide": "Evaluating and applying resilience patterns for production Claude integrations, including retry and backoff design, circuit breakers, graceful degradation, and cross-model, cross-region, and cross-platform fallbacks that distinguish rate limits from safety refusals from context-window stops while respecting per-platform feature parity.",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "claude-api-mechanics",
+          "model-selection-and-tradeoffs"
+        ]
+      },
+      {
+        "domain": 2,
+        "name": "Scale and Throughput Management",
+        "guide": "Analyzing rate-limit strategy, queueing and backpressure, batch pipeline design, multi-tenant quota and isolation, and capacity planning for high-volume Claude workloads, and identifying whether rate limits, token throughput, or batch economics is the binding constraint.",
+        "maps_to": [
+          "claude-api-mechanics",
+          "cost-and-token-management",
+          "technical-fundamentals"
+        ]
+      },
+      {
+        "domain": 2,
+        "name": "Production MCP and Change Management",
+        "guide": "Applying production MCP operation and change-management practice to MCP server deployments, model version migrations, and prompt updates, including remote MCP deployment and authentication, tool and schema versioning, migration testing against breaking behavior changes, platform-specific configuration parity and gateway/routing architectures, prompt versioning, and progressive rollout with rollback.",
+        "maps_to": [
+          "mcp-server-development",
+          "configuration-management",
+          "systems-life-cycle"
+        ]
+      },
+      {
+        "domain": 2,
+        "name": "Retrieval and Knowledge Grounding at Scale",
+        "guide": "Evaluating retrieval architecture for knowledge-grounded production applications, including agentic search versus RAG tradeoffs, chunking and embedding strategy, hybrid search, and reranking, and designing grounding practices such as source citation, uncertainty declaration, and confidence signals, and diagnosing retrieval-quality failures by stage.",
+        "maps_to": [
+          "context-engineering",
+          "output-handling",
+          "prompt-engineering"
+        ]
+      },
+      {
+        "domain": 3,
+        "name": "Telemetry and Instrumentation",
+        "guide": "Applying instrumentation practice to production Claude systems under debuggability and privacy requirements, including distributed traces for agent loops and tool calls, token and cost metrics, cache-performance diagnostics, grounding and reasoning traceability, structured log events, and content-capture configuration under privacy constraints such as zero-data-retention.",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "cost-and-token-management",
+          "guardrails-and-safe-deployment"
+        ]
+      },
+      {
+        "domain": 3,
+        "name": "Production Monitoring and Alerting",
+        "guide": "Analyzing production signals from LLM-backed services to define service level indicators (SLIs) and SLOs, design alerting and dashboards (including token and cost telemetry), and detect quality drift, behavioral regressions, and anomalous usage, including drift after model updates.",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "systems-life-cycle",
+          "cost-and-token-management"
+        ]
+      },
+      {
+        "domain": 3,
+        "name": "Trace Analysis at Scale",
+        "guide": "Analyzing high-volume trace data using sampling strategies, aggregation, and failure-cohort analysis to surface and quantify systemic issues that are not visible in individual traces.",
+        "maps_to": [
+          "debugging-and-error-handling"
+        ]
+      },
+      {
+        "domain": 4,
+        "name": "Complex Failure Diagnosis",
+        "guide": "Analyzing evidence from complex production failures, including multi-turn, multi-agent, and non-deterministic failures, to isolate the problem origin among model output, agent harness, tools, and data, including model refusals as a failure class and retrieval-grounding failures.",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "agent-construction-with-claude",
+          "tool-implementation"
+        ]
+      },
+      {
+        "domain": 4,
+        "name": "Incident Response and Learning Loops",
+        "guide": "Evaluating incident-response options during an LLM-system outage or quality regression, including triage, mitigation, rollback, and communication, and converting the incident into regression evaluations, monitoring coverage, and postmortem findings.",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "systems-life-cycle",
+          "guardrails-and-safe-deployment"
+        ]
+      },
+      {
+        "domain": 5,
+        "name": "Evaluation System Design",
+        "guide": "Evaluating and designing offline evaluation systems for Claude applications, including golden sets, regression suites, behavioral checks, CI/CD evaluation gates, retrieval precision and groundedness metrics, and release criteria for prompt, model, and agent changes, and maintaining suite validity over time against contamination, saturation, and coverage gaps.",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "software-engineering-foundations",
+          "output-handling"
+        ]
+      },
+      {
+        "domain": 5,
+        "name": "LLM-as-Judge Engineering",
+        "guide": "Analyzing LLM-as-judge evaluator quality against human-labeled data, including calibration, rubric design, bias and position effects, inter-rater reliability, and judge drift across model versions.",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "prompt-engineering"
+        ]
+      },
+      {
+        "domain": 5,
+        "name": "Online Quality Measurement",
+        "guide": "Analyzing quality on live production traffic using online evaluation techniques, including live-traffic sampling, A/B testing, feedback loops, and metric selection matched to task type (extraction, generation, agentic, retrieval-grounded).",
+        "maps_to": [
+          "debugging-and-error-handling",
+          "guardrails-and-safe-deployment"
+        ]
+      },
+      {
+        "domain": 6,
+        "name": "Cost Architecture at Scale",
+        "guide": "Evaluating fleet-level optimization strategies using usage and cost data, including cost modeling and forecasting, model routing and cascades across the Claude model family, caching strategy and cache diagnostics, batch-versus-realtime economics, and per-tenant budget enforcement.",
+        "maps_to": [
+          "cost-and-token-management",
+          "model-selection-and-tradeoffs",
+          "claude-api-mechanics"
+        ]
+      },
+      {
+        "domain": 6,
+        "name": "Latency Engineering",
+        "guide": "Analyzing the latency profile of a Claude application against a latency target, distinguishing time-to-first-token from total latency, and applying streaming, parallel tool execution, cache checkpointing, and effort-level tuning.",
+        "maps_to": [
+          "claude-api-mechanics",
+          "model-selection-and-tradeoffs",
+          "llm-fundamentals"
+        ]
+      },
+      {
+        "domain": 7,
+        "name": "Runtime Guardrail Systems",
+        "guide": "Evaluating layered guardrail architectures against a production agent's risk profile, including input/output filtering, PII redactors, hook-based policy enforcement, destructive-action prevention, sandboxing that grants tool and web access without exposing production systems, approval gates, refusal handling and safety fallbacks, deterministic enforcement for irreversible actions, and false-positive/false-negative tuning.",
+        "maps_to": [
+          "guardrails-and-safe-deployment",
+          "claude-hooks",
+          "ai-application-security"
+        ]
+      },
+      {
+        "domain": 7,
+        "name": "Threat Defense and Adversarial Testing for Agentic Systems",
+        "guide": "Analyzing the attack surface of tool-using agents that process untrusted content, including prompt injection, tool and memory poisoning, data exfiltration paths, unsafe-autonomy conditions, and the high-risk combination of private data access, untrusted input, and external communication, and applying defense-in-depth mitigations, red-team exercise design, and secure MCP configuration, drawing on the OWASP Top 10 for LLM Applications and the NIST AI Risk Management Framework and its Generative AI Profile.",
+        "maps_to": [
+          "ai-application-security",
+          "mcp-server-development",
+          "claude-application-design"
+        ]
+      },
+      {
+        "domain": 7,
+        "name": "Identity, Secrets, and Audit at Scale",
+        "guide": "Applying enterprise identity and secrets practice to production Claude deployments, including agent identity, workload identity federation replacing static API keys, credential and secrets management, least-privilege tool permissioning, and audit logging of security-relevant agent actions.",
+        "maps_to": [
+          "identity-secrets-and-key-management",
+          "agentic-customization"
+        ]
+      },
+      {
+        "domain": 8,
+        "name": "Parallel Agent Orchestration for Engineering Work",
+        "guide": "Evaluating parallel fan-out patterns for large engineering tasks, including parallel agents on isolated worktrees, task decomposition, and merge and conflict strategy, and diagnosing fleet-level failure modes from fleet telemetry.",
+        "maps_to": [
+          "claude-code-operation",
+          "agent-patterns-and-frameworks"
+        ]
+      },
+      {
+        "domain": 8,
+        "name": "Verification and AI Code Review Operations",
+        "guide": "Analyzing verification operations in delivery pipelines where generation outpaces review, including AI code review introduced in shadow mode, calibration against human review before merge gating, and human oversight design.",
+        "maps_to": [
+          "software-engineering-foundations",
+          "claude-code-operation"
+        ]
+      },
+      {
+        "domain": 8,
+        "name": "Unattended and Event-Driven Agent Operations",
+        "guide": "Applying unattended-operation patterns to goal- or schedule-driven engineering tasks, including agents running toward goals, on schedules, or as event-driven responders such as CI/CD incident first response, with checkpointing, notification, and escalation design.",
+        "maps_to": [
+          "claude-code-operation",
+          "claude-hooks",
+          "agent-construction-with-claude"
+        ]
+      },
+      {
+        "domain": 8,
+        "name": "Organization-Wide Coding Agent Configuration",
+        "guide": "Applying enterprise configuration for organizations adopting coding agents, including managed settings and policies, MCP allowlists, telemetry, gateway routing, and governance with a quality bar for sharing prompts, Skills, and MCP servers across teams.",
+        "maps_to": [
+          "configuration-management",
+          "claude-code-operation",
+          "agentic-customization"
         ]
       }
     ]
