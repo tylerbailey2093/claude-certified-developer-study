@@ -1,0 +1,68 @@
+import Callout from '../components/mdx/Callout.astro';
+
+<section id="prepare">
+
+## How to prepare
+
+The guide's own advice is to combine hands-on production experience with study. In order:
+
+1. **Pass Foundations.** Its scope is assumed knowledge. The [Learn](../learn/) tab covers it.
+2. **Run one tool-using Claude agent in production for a few weeks.** This is the single most important step, and the guide lists it by name. Use a personal machine if your work network blocks API calls. Build these in, one at a time:
+   - a trace for every run, with tokens, cost and stop reason on each model and tool call
+   - one SLO with an alert on it
+   - an eval suite in CI that blocks a prompt change when it fails
+   - an LLM judge checked against about 50 answers you labelled yourself
+   - guardrails: an allowlist on anything that sends data out, approval on anything destructive
+   - one rehearsed incident: break it on purpose, roll back, write the postmortem
+   - one run of several coding agents in parallel on separate git worktrees
+3. **Read the official docs** for the Claude API, Agent SDK, Managed Agents, Claude Code (hooks, Skills, plugins and headless runs) and MCP, plus how cloud-platform deployments differ from the first-party API.
+4. **Work the three sample questions** at the end of the official guide to calibrate to the style.
+
+</section>
+
+<section id="databricks">
+
+## Where your Databricks work already counts
+
+A lot of Professional is production engineering you already do on data platforms. The Claude-specific parts are what to add on top.
+
+| Area | The Databricks practice it resembles |
+|---|---|
+| Observability and monitoring | MLflow Tracing for agent and tool spans, which can autolog Anthropic calls |
+| Evaluation engineering | MLflow GenAI evaluation with LLM judges, and labelling sessions for human review |
+| Production integration | AI Gateway on serving endpoints: rate limits, fallbacks and usage tracking |
+| Retrieval | Vector Search with hybrid keyword search and reranking |
+| Monitoring for drift | Inference tables and Lakehouse Monitoring |
+| Identity and audit | Unity Catalog permissions, service principals and audit logs |
+
+These mappings are **[Likely]**. Databricks renames products often, so check the current docs before relying on a name. The exam itself tests Claude and general practice, not Databricks.
+
+</section>
+
+<section id="style">
+
+## What the questions reward
+
+From the three official samples. These are patterns, not questions.
+
+- **The evidence is in the question.** Expect traces, judge verdicts or red-team results. The right answer acts on what that evidence shows.
+- **Tell failures apart.** Sending different kinds of failure down one path is usually the bug.
+- **Calibrate before you trust.** A judge, gate or alert you have not checked against reality is not a control yet.
+- **Enforce outside the model.** A stronger prompt is not a boundary. An allowlist, approval step or scoped permission is. Logging only detects.
+- **"First" means the step that stops harm or establishes trust,** not the improvement you might make later.
+- **Pacing.** About 1¾ minutes per question, the same as the new Foundations exam.
+
+<Callout type="trap" title="Avoid dump sites">
+Some sites already advertise "real" Professional questions. Using them breaks the confidentiality agreement you accept at the start of the exam, which can cancel your result and every credential you hold.
+</Callout>
+
+</section>
+
+<section id="pro-sources">
+
+## Sources
+
+- *Claude Certified Developer – Professional Exam Guide*, version 1.0, effective November 2026. Official PDF from the Anthropic Partner Academy, read on December 7, 2026.
+- Claude API documentation, for the product details marked **[Certain]** in the notes.
+
+</section>

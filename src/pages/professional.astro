@@ -1,0 +1,85 @@
+---
+// Claude Certified Developer - Professional: the exam after Foundations.
+// Facts and skill wording from the official guide (blueprint.json ->
+// professional); study notes from src/data/professional.ts.
+import Base from '../layouts/Base.astro';
+import Intro from '../partials/professional-intro.mdx';
+import Prep from '../partials/professional-prep.mdx';
+import { PRO, PRO_AREA, PRO_NOTES, splitConf } from '../data/professional';
+import { OBJECTIVE_BY_ID } from '../lib/blueprint';
+import { LESSON_BY_ID } from '../data/course';
+
+const base = import.meta.env.BASE_URL;
+const areas = [...PRO.domains]
+  .sort((a, b) => b.weight - a.weight || a.n - b.n)
+  .map((d) => ({
+    ...d,
+    plain: PRO_AREA[d.n],
+    skills: PRO.skills
+      .filter((s) => s.domain === d.n)
+      .map((s) => ({
+        ...s,
+        notes: (PRO_NOTES[s.name] ?? []).map(splitConf),
+        lessons: s.maps_to
+          .map((id) => ({ id, name: OBJECTIVE_BY_ID.get(id)?.name ?? id, n: LESSON_BY_ID.get(id)?.number ?? 99 }))
+          .sort((a, b) => a.n - b.n),
+      })),
+  }));
+const sections = [
+  ['brief', 'In brief'],
+  ['when', 'Take it now?'],
+  ['covers', 'What it covers'],
+  ['areas', 'Area by area'],
+  ['prepare', 'How to prepare'],
+  ['style', 'Question style'],
+];
+---
+<Base title="Developer Professional" appbar="Developer Professional" crumbs={[{ label: 'Developer Professional' }]} narrow>
+  <header class="page-head">
+    <h1>Developer Professional</h1>
+    <p class="lede">
+      The exam after Foundations. What it covers, whether to take it now, and how to prepare, from the official guide.
+    </p>
+  </header>
+  <nav class="jump" aria-label="Sections">
+    {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+
+  <article class="prose guide">
+    <Intro />
+
+    <section id="areas" class="pro-areas">
+      <h2>Area by area</h2>
+      <p>
+        Each card gives the skill as the guide words it, what to know beyond Foundations, and the lessons here that lay the groundwork. Areas run
+        from largest to smallest share.
+      </p>
+      {areas.map((a) => (
+        <div class="pro-area" id={`pro-area-${a.n}`}>
+          <h3>{a.plain.name} <span class="faint">{a.weight}%</span></h3>
+          <p class="muted">{a.plain.about}</p>
+          <div class="skill-stack">
+            {a.skills.map((s) => (
+              <div class="skill-item">
+                <p class="skill-name">{s.name}</p>
+                <p class="skill-guide">{s.guide}</p>
+                <p class="pro-know-h">What to know</p>
+                <ul class="pro-know">
+                  {s.notes.map((n) => (
+                    <li>{n.text}{n.conf && <> <span class="conf" title="How sure the source is">{n.conf}</span></>}</li>
+                  ))}
+                </ul>
+                <p class="pro-know-h">Builds on</p>
+                <p class="skill-links">
+                  {s.lessons.map((l) => <a class="chip-link" href={`${base}objective/${l.id}/`}>{l.name}</a>)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <Prep />
+  </article>
+</Base>
