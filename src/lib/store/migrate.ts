@@ -114,6 +114,7 @@ export function mergeInto(cur: StoreShape, add: Partial<StoreShape>): StoreShape
     checklist: { ...(add.checklist ?? {}), ...cur.checklist },
     prefs: { ...(add.prefs ?? {}), ...cur.prefs },
     lessons: { ...(add.lessons ?? {}), ...(cur.lessons ?? {}) },
+    handson: { ...(add.handson ?? {}), ...(cur.handson ?? {}) },
     'exam:history': [...(add['exam:history'] ?? []).filter((h) => !histIds.has(h.id)), ...cur['exam:history']].sort(
       (a, b) => a.takenAt - b.takenAt
     ),

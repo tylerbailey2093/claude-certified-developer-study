@@ -125,6 +125,13 @@ export const Store = {
     set('checklist', c);
   },
 
+  setHandsOn(id: string, done: boolean, now = Date.now()): void {
+    const h = { ...get('handson') };
+    if (done) h[id] = now;
+    else delete h[id];
+    set('handson', h);
+  },
+
   setPrefs(p: Partial<Prefs>): void {
     set('prefs', { ...get('prefs'), ...p });
   },
@@ -188,6 +195,7 @@ export const Store = {
           checklist: d.checklist ?? {},
           prefs: d.prefs ?? {},
           lessons: d.lessons && typeof d.lessons === 'object' ? d.lessons : {},
+          handson: d.handson && typeof d.handson === 'object' ? d.handson : {},
           'exam:history': d['exam:history'] ?? [],
         })
       );
