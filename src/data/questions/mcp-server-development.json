@@ -124,5 +124,164 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "mcp-server-development-v11-01",
+    "objective": "mcp-server-development",
+    "domain": 8,
+    "subskills": [
+      "mcp.transports",
+      "mcp.deployment"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "Developers use a stdio MCP server for a parts catalog in Claude Code without problems. A hosted web app now calls the Messages API with the MCP connector. An engineer runs the server beside the app in the same container and sets the connector entry with type set to url and the address http://localhost:8080. Connections fail. What is the underlying problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The connector does not support HTTP, so the server entry should launch the stdio command directly",
+        "why": "This is the wrong way round: the connector works over HTTP and cannot start a local stdio process."
+      },
+      {
+        "id": "b",
+        "text": "The connection is opened from Anthropic's side, so the server needs a publicly reachable HTTP endpoint",
+        "why": "Correct. With the connector, the API reaches the server, and localhost there is not the app's container."
+      },
+      {
+        "id": "c",
+        "text": "The server is missing from .mcp.json, which has to be deployed with the app for the API to find it",
+        "why": "That file configures Claude Code; the Messages API takes the server details in the request."
+      },
+      {
+        "id": "d",
+        "text": "The server exposes tools without resources, and the connector needs resources to complete its handshake",
+        "why": "The connector supports tool calls and does not need resources from the server."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "Ask which machine opens the connection. In Claude Code it is the developer's laptop; with the connector it is Anthropic's service. Once the server is public it also needs authentication, but reachability is what is failing here.",
+    "cue": "type set to url",
+    "pattern": "buried-constraint",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "MCP connector",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "mcp-server-development-v11-02",
+    "objective": "mcp-server-development",
+    "domain": 8,
+    "subskills": [
+      "mcp.primitives",
+      "mcp.authoring"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A team is designing an MCP server for its incident system. It must offer three things: runbook documents that the client application can attach as context, a page_on_call operation that Claude may decide to run, and a 'draft postmortem' template that the user picks from a menu. Which mapping to MCP primitives fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All three as tools, so that Claude can choose between them from their descriptions as needed",
+        "why": "It would run, but the application could no longer attach runbooks itself and the user would lose the menu choice."
+      },
+      {
+        "id": "b",
+        "text": "Runbooks and the template as resources, and page_on_call as a prompt that the user confirms first",
+        "why": "Paging is an action with side effects that the model may call, which is what a tool is for."
+      },
+      {
+        "id": "c",
+        "text": "Runbooks as resources, page_on_call as a tool, and the postmortem template as a prompt",
+        "why": "Correct. Resources are data the application attaches, tools are actions the model can invoke, and prompts are templates a user chooses."
+      },
+      {
+        "id": "d",
+        "text": "Runbooks as prompts, page_on_call as a tool, and the postmortem template as a resource",
+        "why": "This swaps two primitives: runbooks are data to read, while the menu item is a user-invoked template."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "Ask who is in control of each item: the application (resources), the model (tools) or the user (prompts). Making everything a tool is tempting because it works, but it hands the model two choices the team wanted elsewhere.",
+    "cue": "the user picks from a menu",
+    "pattern": "scope-boundary",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Connect Claude Code to tools via MCP",
+        "url": "https://code.claude.com/docs/en/mcp"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "mcp-server-development-v11-03",
+    "objective": "mcp-server-development",
+    "domain": 8,
+    "subskills": [
+      "mcp.integration",
+      "mcp.deployment"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A team commits .mcp.json so that everyone gets the same issue-tracker server. It currently contains one engineer's token, which is being revoked. New developers should be able to start with little setup, and the tracker must show which developer made each change. Which replacement fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Commit the server entry with a service account token written as an environment variable from the team vault",
+        "why": "This keeps the secret out of the repository, but the tracker could not tell the developers apart."
+      },
+      {
+        "id": "b",
+        "text": "Commit the server entry with a new service account token limited to the permissions the team needs",
+        "why": "A narrower token is still a committed secret, and every change would appear under the service account."
+      },
+      {
+        "id": "c",
+        "text": "Commit the server entry with the token written as an environment variable that each developer sets",
+        "why": "Correct. The configuration stays shared, the secret stays out of the repository, and each change carries its author's credential."
+      },
+      {
+        "id": "d",
+        "text": "Commit setup instructions only, and have each developer add the server with a token in their own user settings",
+        "why": "This meets both rules but gives up the shared entry, so setup grows and copies can drift apart."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "Two constraints work together: no secret in the repository and a separate identity per person. The vault option satisfies only the first. A shared entry with a per-developer variable satisfies both and keeps setup small.",
+    "cue": "the tracker must show which developer made each change",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Connect Claude Code to tools via MCP",
+        "url": "https://code.claude.com/docs/en/mcp"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

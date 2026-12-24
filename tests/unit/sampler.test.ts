@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allQuestions } from '../../src/lib/bank/bank';
-import { allocate, drawExam, drawWeighted } from '../../src/lib/bank/sampler';
+import { allocate, drawExam, drawWeighted, filterBank } from '../../src/lib/bank/sampler';
 import { mulberry32 } from '../../src/lib/bank/shuffle';
 import { MOCK_COMPOSITION, MOCK_COMPOSITION_V11, OBJECTIVES, guideVersionFor } from '../../src/lib/blueprint';
 
@@ -67,6 +67,34 @@ describe('drawExam v1.1 (Dec 7, 2026 format)', () => {
         expect(d.filter((q) => q.domain === Number(dom)).length).toBe(n);
       }
     }
+  });
+
+  it('draws only reviewed, non-practice-only items', () => {
+    for (let i = 0; i < 100; i++)
+      for (const q of drawExam(bank, { rng: mulberry32(i + 1) }, 70, 'v1.1')) {
+        expect(q.status, q.id).toBe('active');
+        expect(q.tags).not.toContain('practice-only');
+      }
+  });
+
+  it('repeats nothing while a domain still has unseen items', () => {
+    // First mock taken before the reserve existed: everything but reserved items could have been drawn.
+    const old = bank.filter((q) => !q.tags.includes('mock-reserve'));
+    for (let i = 0; i < 60; i++) {
+      const first = new Set(drawExam(old, { rng: mulberry32(i + 1) }, i % 2 ? 53 : 70, 'v1.0').map((q) => q.id));
+      const second = drawExam(bank, { rng: mulberry32(i + 500), seen: first }, 70, 'v1.1');
+      expect(second.filter((q) => first.has(q.id))).toHaveLength(0);
+    }
+  });
+
+  it('keeps reserved items out of practice and short mocks until they are seen', () => {
+    const reserved = bank.filter((q) => q.tags.includes('mock-reserve'));
+    expect(reserved.length).toBeGreaterThan(30);
+    expect(filterBank(bank, {}).some((q) => q.tags.includes('mock-reserve'))).toBe(false);
+    expect(filterBank(bank, {}, new Set([reserved[0].id])).map((q) => q.id)).toContain(reserved[0].id);
+    expect(drawWeighted(bank, 300, { rng: mulberry32(1) }).some((q) => q.tags.includes('mock-reserve'))).toBe(false);
+    for (let s = 1; s <= 50; s++) expect(drawExam(bank, { rng: mulberry32(s) }, 20, 'v1.1')).toHaveLength(20);
+    expect(drawExam(bank, { rng: mulberry32(1) }, 20, 'v1.1').some((q) => q.tags.includes('mock-reserve'))).toBe(false);
   });
 
   it('picks the guide version from the appointment date', () => {

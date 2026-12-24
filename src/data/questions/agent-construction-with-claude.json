@@ -300,7 +300,7 @@
     "subskills": [],
     "type": "multi",
     "select": 2,
-    "stem": "A team connects an MCP server to a Claude Agent SDK session and wants to understand exactly how permission to call that server's tools is decided. Select the two statements that are accurate.",
+    "stem": "A team connects an MCP server to a Claude Agent SDK session that runs in default permission mode with no canUseTool callback. They want to understand how permission to call that server's tools is decided. Which two statements are accurate? Select two.",
     "options": [
       {
         "id": "a",
@@ -309,7 +309,7 @@
       },
       {
         "id": "b",
-        "text": "Calling one of the server's tools requires an explicit allow rule, such as naming the tool directly or using a wildcard anchored to that server's literal name",
+        "text": "Calling one of the server's tools without a prompt needs a matching allow rule, such as the tool's full name or a wildcard under that server's literal name",
         "why": ""
       },
       {
@@ -327,7 +327,7 @@
       "b",
       "d"
     ],
-    "explanation": "Connecting a server only makes its tools visible; calling one still needs an explicit allow rule scoped to that server, such as mcp__ops__lookup_order or mcp__ops__*, which makes the second option correct. A PreToolUse hook runs before allow rules in the evaluation order, so a hook deny overrides a matching allow rule, which makes the fourth option correct. The first option is the classic trap -- connection is not permission. The third option is wrong because an unanchored wildcard like mcp__* in allowed_tools is ignored with a startup warning; the server segment must be a literal, glob-free name.",
+    "explanation": "Connecting a server makes its tools visible, not approved. In default mode with no callback, a call needs a matching allow rule such as mcp__ops__lookup_order or mcp__ops__*; in other setups a canUseTool callback or bypassPermissions mode can approve it instead. A PreToolUse hook is evaluated before the rules, so a hook deny stands even when an allow rule matches. An unanchored mcp__* in allowed_tools is not accepted, because the server segment has to be literal.",
     "cue": "",
     "pattern": "scope-boundary",
     "difficulty": 2,
@@ -335,5 +335,113 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "agent-construction-with-claude-v11-01",
+    "objective": "agent-construction-with-claude",
+    "domain": 1,
+    "subskills": [
+      "ac.deployment"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A bank wants an agent that works on migration tasks for several hours, survives restarts, and runs shell commands. Its platform team is small and does not want to write or operate an agent loop. Security adds that repository files and command execution must stay on the bank's own servers, while conversation data, including tool output, may be held by Anthropic. Which starting point fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Managed Agents with the default cloud sandbox, plus a network allowlist for the bank's hosts",
+        "why": "The loop is provided, but the repository would be copied into a sandbox outside the bank's servers."
+      },
+      {
+        "id": "b",
+        "text": "Managed Agents with a self-hosted sandbox, so commands run on the bank's infrastructure",
+        "why": "Correct. The harness and session handling are provided, while files and command execution stay inside the bank's environment."
+      },
+      {
+        "id": "c",
+        "text": "Message Batches with one request per file, since the tasks run for hours and are not interactive",
+        "why": "Batches handle independent requests; they do not run commands or carry an agent's state between steps."
+      },
+      {
+        "id": "d",
+        "text": "A custom loop on the Messages API, with commands executed by a service inside the bank",
+        "why": "This meets the hosting rule but asks a small team to build the loop, restarts and session storage."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "Two constraints narrow this down: no loop to build, and files and commands on the bank's servers. Each distractor meets one of them. Choosing where the harness runs and where the sandbox runs are separate decisions.",
+    "cue": "repository files and command execution must stay on the bank's own servers",
+    "pattern": "buried-constraint",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Claude Managed Agents overview",
+        "url": "https://platform.claude.com/docs/en/managed-agents/overview"
+      },
+      {
+        "label": "Agent SDK permissions",
+        "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "agent-construction-with-claude-v11-02",
+    "objective": "agent-construction-with-claude",
+    "domain": 1,
+    "subskills": [
+      "ac.agent-sdk"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A lead agent built on the Agent SDK delegates to a reviewer subagent defined in code. The user tells the lead to ignore the legacy folder, but the reviewer keeps reporting issues from it. The trace shows that the lead's message to it says only 'Review the payment module for security issues.' The reviewer's own prompt describes its role. What is the cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The reviewer inherits the conversation but ranks it below its own prompt, so the role description should be shortened",
+        "why": "It does not receive the parent's conversation, so there is nothing for its own prompt to outrank."
+      },
+      {
+        "id": "b",
+        "text": "The reviewer starts with a fresh context, so the lead has to include the constraint when it delegates",
+        "why": "Correct. A subagent does not see the parent conversation; what it needs must be in the delegation message or its own prompt."
+      },
+      {
+        "id": "c",
+        "text": "The reviewer's description is too vague, so it should name the folders that the reviewer is meant to skip",
+        "why": "The description helps the lead decide when to delegate; it was delegated to correctly here."
+      },
+      {
+        "id": "d",
+        "text": "The reviewer's context has filled up, so old tool results should be cleared before the review begins",
+        "why": "Nothing shows a full context, and the instruction was missing from the start."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "Isolation is the benefit of a subagent and also its catch: it knows only what it is given. The trace shows the constraint never crossed over. Assuming that subagents share the parent's history is the usual mistake.",
+    "cue": "the lead's message to it says only",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Subagents in the SDK",
+        "url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

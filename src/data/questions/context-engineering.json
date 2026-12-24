@@ -921,5 +921,171 @@
     "verified": "2026-10-06",
     "author": "agent:q-cost-context",
     "status": "active"
+  },
+  {
+    "id": "context-engineering-v11-01",
+    "objective": "context-engineering",
+    "domain": 6,
+    "subskills": [
+      "ctx.window"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A team is planning a vector database for an internal assistant. Its only source is a benefits guide of about 18,000 tokens and changes once a quarter. The assistant handles 3,000 questions a day, spread evenly through working hours, and many questions combine several sections. Which design should they choose first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Build the vector database, because sending the same 18,000 tokens 3,000 times a day cannot be economical",
+        "why": "Cached reads make the repeated guide cheap, and retrieval can miss a section that a combined question needs."
+      },
+      {
+        "id": "b",
+        "text": "Send the whole guide in every request behind a cache breakpoint, and skip retrieval for now",
+        "why": "Correct. A small, stable source fits in context, steady traffic keeps the cache warm, and cross-section questions see everything."
+      },
+      {
+        "id": "c",
+        "text": "Fine-tune a model on the guide so that no document text has to be sent with each question",
+        "why": "This adds training work each quarter and gives answers that cannot be checked against the text."
+      },
+      {
+        "id": "d",
+        "text": "Summarize the guide to 2,000 tokens once a quarter and send the summary with every question",
+        "why": "A summary drops the details that benefits questions depend on, to save tokens that caching already makes cheap."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "Corpus size, freshness and cost all point the same way: small, stable and heavily reused. Retrieval earns its complexity when the corpus is large or changes often. The database is the tempting default because it sounds like the scalable choice.",
+    "cue": "about 18,000 tokens and changes once a quarter",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Prompt caching",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      },
+      {
+        "label": "Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "context-engineering-v11-02",
+    "objective": "context-engineering",
+    "domain": 6,
+    "subskills": [
+      "ctx.pruning",
+      "ctx.drift-bloat"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A migration agent slows down and grows expensive after about 60 steps. Of the 165,000 input tokens on its latest request, 130,000 are results from file reads made more than 30 steps earlier. The agent does not refer to them again, but it does rely on decisions recorded in its own messages. Which technique fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cache the conversation prefix so that the old file contents are read at the reduced rate on each step",
+        "why": "The stale results would cost less but keep filling the window and growing with every step."
+      },
+      {
+        "id": "b",
+        "text": "Start a new session at step 60 and paste in the last few messages so that the agent can carry on",
+        "why": "Decisions made earlier in the run would be lost along with the file contents."
+      },
+      {
+        "id": "c",
+        "text": "Clear old tool results automatically while keeping the most recent ones and the agent's messages",
+        "why": "Correct. It removes exactly the stale content and leaves the recorded decisions untouched."
+      },
+      {
+        "id": "d",
+        "text": "Compact the whole conversation into a summary once the context reaches a set size",
+        "why": "A summary would shrink the context but could blur the decisions, when the bulk is in results nobody needs."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "Match the technique to what is actually filling the window. Here it is old tool output, and the decisions sit elsewhere. Compaction is the usual answer for long conversations, but it would rewrite the part the agent still needs.",
+    "cue": "130,000 are results from file reads made more than 30 steps earlier",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Context editing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "context-engineering-v11-03",
+    "objective": "context-engineering",
+    "domain": 6,
+    "subskills": [
+      "ctx.compaction",
+      "ctx.drift-bloat"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "After two hours redesigning a login flow in Claude Code, a developer asks for a fix in the billing service in the same session. The billing service shares no code with it. Context use is at 45%, yet two suggested fixes add token-refresh logic that billing does not need. The login work resumes next week, and the billing fix is likely to take several rounds of discussion. What is the best next step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Write the login decisions to a project file, then clear the session and describe the billing bug",
+        "why": "Correct. The history is irrelevant to the new task and is steering it; the file keeps what the login work needs later."
+      },
+      {
+        "id": "b",
+        "text": "Compact the session with instructions to keep the login decisions, then continue with the billing bug",
+        "why": "This keeps the login work in view in a shorter form, so the unrelated topic can go on influencing billing."
+      },
+      {
+        "id": "c",
+        "text": "Delegate the billing fix to a subagent and have it return a summary to the current login session",
+        "why": "A subagent starts clean, but it suits a self-contained task that returns one result, not several rounds of discussion."
+      },
+      {
+        "id": "d",
+        "text": "Continue the session, since 45% use leaves room, and state that billing needs no token-refresh logic",
+        "why": "The space is fine, but the relevance is not; correcting one bad idea leaves its source in place."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "The usage figure is there to mislead: the problem is irrelevant content, not a full window. A new unrelated task calls for a fresh start, with decisions saved first. Compaction fits one long task that continues.",
+    "cue": "the billing service shares no code with it",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "label": "Context editing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

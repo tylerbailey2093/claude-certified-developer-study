@@ -48,7 +48,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "A team is building an agent that needs to run Python snippets to validate calculations before presenting results to users. An engineer starts drafting a custom tool schema that shells out to a sandboxed Python interpreter that their infrastructure team would need to build and maintain going forward.",
+    "stem": "A team is building an agent that needs to run Python snippets to validate calculations before presenting results to users. An engineer starts drafting a custom tool schema that shells out to a sandboxed Python interpreter that their infrastructure team would need to build and maintain going forward. What should the engineer use instead?",
     "options": [
       {
         "id": "a",
@@ -90,7 +90,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "A support team wants every response from their Claude-powered agent to follow a specific tone, always cite the relevant help-center article, and always close with a specific escalation phrase. The agent can already read the help-center article library and compose responses; nothing about its capabilities is missing.",
+    "stem": "A support team wants every response from their Claude-powered agent to follow a specific tone, always cite the relevant help-center article, and always close with a specific escalation phrase. The agent can already read the help-center article library and compose responses; nothing about its capabilities is missing. Which mechanism fits best?",
     "options": [
       {
         "id": "a",
@@ -132,7 +132,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "A platform group runs a single internal API that checks employee time-off balances. Right now only the HR onboarding agent calls it, the API changes only when the onboarding agent's own team changes it, and there are no plans to expose it to any other application.",
+    "stem": "A platform group runs a single internal API that checks employee time-off balances. Right now only the HR onboarding agent calls it, the API changes only when the onboarding agent's own team changes it, and there are no plans to expose it to any other application. Which mechanism fits best today?",
     "options": [
       {
         "id": "a",
@@ -174,7 +174,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "An engineering-assistant agent needs to periodically spin off a focused code-security review that reads an entire large repository, large enough that pulling all of it into the main conversation would crowd out everything else the user is discussing. The security review also needs read-only filesystem access that the main conversation must never be granted.",
+    "stem": "An engineering-assistant agent needs to periodically spin off a focused code-security review that reads an entire large repository, large enough that pulling all of it into the main conversation would crowd out everything else the user is discussing. The security review also needs read-only filesystem access that the main conversation must never be granted. Which mechanism meets both needs?",
     "options": [
       {
         "id": "a",
@@ -193,14 +193,14 @@
       },
       {
         "id": "d",
-        "text": "A subagent with its own context window and its own, narrower tool permissions",
+        "text": "A subagent with its own context window and its own, separately scoped tool permissions",
         "why": ""
       }
     ],
     "answer": [
       "d"
     ],
-    "explanation": "Two needs are described: a separate context window so the large read doesn't crowd out the main conversation, and different, narrower tool permissions than the main conversation should have. Both point to a subagent, which gets its own context and its own scoped access. A Skill loads into the current conversation and inherits its existing permissions, so it solves neither problem. A custom tool that dumps the whole repository as text puts the crowding problem straight into context instead of isolating it. An MCP server can supply read access to the data but doesn't address context isolation or permission scoping on its own.",
+    "explanation": "Two needs are described: a separate context window so the large read doesn't crowd out the main conversation, and tool access that the main conversation does not have. Both point to a subagent, which gets its own context and its own scoped access. A Skill loads into the current conversation and inherits its existing permissions, so it solves neither problem. A custom tool that dumps the whole repository as text puts the crowding problem straight into context instead of isolating it. An MCP server can supply read access to the data but doesn't address context isolation or permission scoping on its own.",
     "cue": "",
     "pattern": "must-means-deterministic",
     "difficulty": 2,
@@ -216,7 +216,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "A team wants their support agent to always summarize tickets using the company's specific five-section format, something the agent can already do by writing text, and separately to look up real-time shipment tracking from a carrier's API, which the agent currently has no way to access. Several other product teams beyond support already want shipment tracking, and the carrier integration will be versioned and patched independently by a platform team.",
+    "stem": "A team wants their support agent to always summarize tickets using the company's specific five-section format, something the agent can already do by writing text, and separately to look up real-time shipment tracking from a carrier's API, which the agent currently has no way to access. Several other product teams beyond support already want shipment tracking, and the carrier integration will be versioned and patched independently by a platform team. Which mechanism fits best?",
     "options": [
       {
         "id": "a",
@@ -250,5 +250,62 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "agentic-customization-v11-01",
+    "objective": "agentic-customization",
+    "domain": 8,
+    "subskills": [
+      "cust.selection",
+      "cust.skills"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "Analysts close the books each month with Claude Code. In a review of ten closes, Claude could query the ledger correctly when asked, but six runs skipped the accrual check, three used an older reconciliation script, and token use rose when someone pasted the full procedure into CLAUDE.md. The procedure changes each quarter. What should the team build?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A path-scoped rules file that loads the procedure whenever Claude reads files in the finance folder",
+        "why": "This loads the steps for any work in that folder, not just the close, and does not package the script with them."
+      },
+      {
+        "id": "b",
+        "text": "Two callable tools, one for the accrual check and one for the reconciliation, served over MCP",
+        "why": "Tools would make two steps callable, but nothing would carry the order or the rest of the procedure, and access already works."
+      },
+      {
+        "id": "c",
+        "text": "A subagent dedicated to the close, given ledger access and a prompt that says to follow each step",
+        "why": "A subagent isolates context; it still needs the procedure and script from somewhere, and that is what drifts today."
+      },
+      {
+        "id": "d",
+        "text": "A Skill in the shared repository that holds the procedure and the current reconciliation script",
+        "why": "Correct. The gap is procedure, not access; a Skill versions the steps with their script and loads the detail only when the task comes up."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Three findings point the same way: access works, steps are missed and the script drifts. A Skill packages instructions with code and loads on demand, which also answers the token complaint. An MCP server is tempting because a system is involved, but that connection is not failing.",
+    "cue": "query the ledger correctly when asked",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Agent Skills overview",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+      },
+      {
+        "label": "Connect Claude Code to tools via MCP",
+        "url": "https://code.claude.com/docs/en/mcp"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

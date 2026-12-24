@@ -173,7 +173,7 @@
       {
         "id": "b",
         "text": "Add the memory tool, so Claude records key figures as notes outside the context before old results are cleared",
-        "why": "Correct. Structured note-taking persists what matters outside the window, and Claude gets a warning near the clearing threshold so it can save first."
+        "why": "Correct. Notes persist outside the window. Some models are warned before clearing; on others, prompt Claude to save findings as it works."
       },
       {
         "id": "c",
@@ -189,7 +189,7 @@
     "answer": [
       "b"
     ],
-    "explanation": "The figures matter but the raw results do not, so the fix is to persist the figures outside the window and let clearing continue. Pairing the memory tool with context editing is designed for this: Claude is warned before clearing and saves what it needs. exclude_tools is tempting because it stops the re-querying, but it defeats the reason for clearing in the first place.",
+    "explanation": "The figures matter but the raw results do not, so the fix is to persist the figures outside the window and let clearing continue. Pairing the memory tool with context editing is designed for this: Claude saves what it needs as it works, and some models are also warned before clearing. exclude_tools is tempting because it stops the re-querying, but it defeats the reason for clearing in the first place.",
     "cue": "the window must stay small",
     "pattern": "buried-constraint",
     "difficulty": 3,
@@ -829,7 +829,9 @@
     "cue": "expressed as nodes and edges they can review",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "LangGraph README",
@@ -883,7 +885,9 @@
     "cue": "let the model plan and drive its own steps",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Strands Agents README",

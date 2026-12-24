@@ -432,7 +432,9 @@
     "cue": "identifies the exact API call involved",
     "pattern": "buried-constraint",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Errors",
@@ -1311,7 +1313,9 @@
     "cue": "killed after sending but before acknowledging",
     "pattern": "must-means-deterministic",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "MDN: Idempotent",

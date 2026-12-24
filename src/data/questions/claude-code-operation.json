@@ -166,7 +166,7 @@
     ],
     "type": "single",
     "select": 1,
-    "stem": "A team requires a compliance script to run before any commit that touches src/payments/, and no session may skip it, even when Claude judges the script unnecessary. The team already has a path-scoped rule describing the requirement. What should they add?",
+    "stem": "A team requires a compliance script to run before any commit that touches src/payments/, and no Claude Code session may skip it, even when Claude judges the script unnecessary. The team already has a path-scoped rule describing the requirement. What should they add?",
     "options": [
       {
         "id": "a",
@@ -192,8 +192,8 @@
     "answer": [
       "a"
     ],
-    "explanation": "'No session may skip it, even when Claude judges it unnecessary' rules out everything Claude reads or chooses to invoke. Rules, CLAUDE.md and skills are context, and a command depends on someone typing it. A PreToolUse hook registered in settings runs on every matching call and can block.",
-    "cue": "no session may skip it, even when Claude judges the script unnecessary",
+    "explanation": "'No Claude Code session may skip it' rules out everything Claude reads or chooses to invoke. Rules, CLAUDE.md and skills are context, and a command depends on someone typing it. A PreToolUse hook registered in settings runs on every matching call and can block.",
+    "cue": "no Claude Code session may skip it",
     "pattern": "must-means-deterministic",
     "difficulty": 1,
     "tags": [],
@@ -372,7 +372,9 @@
     "cue": "every clone receives",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "How Claude remembers your project (CLAUDE.md)",
@@ -558,7 +560,7 @@
     ],
     "type": "single",
     "select": 1,
-    "stem": "A scheduled CI job runs `claude -p` to update documentation and has no human watching. Security requires that it can use only the exact tools on an approved list, with anything else refused rather than judged case by case. Which permission setup fits?",
+    "stem": "A scheduled CI job runs `claude -p` to update documentation and has no human watching. Security requires that any action needing approval is refused unless its tool is on an approved list, with nothing judged case by case. Which permission setup fits?",
     "options": [
       {
         "id": "a",
@@ -584,8 +586,8 @@
     "answer": [
       "a"
     ],
-    "explanation": "'Refused rather than judged case by case' separates dontAsk from auto: dontAsk denies anything not pre-approved, while auto asks a classifier to judge. Auto is the tempting answer for unattended work, but its whole design is case-by-case judgement, which this requirement forbids.",
-    "cue": "anything else refused rather than judged case by case",
+    "explanation": "'Nothing judged case by case' separates dontAsk from auto: dontAsk denies anything not pre-approved, while auto asks a classifier to judge. Auto is the tempting answer for unattended work, but its whole design is case-by-case judgement, which this requirement forbids.",
+    "cue": "nothing judged case by case",
     "pattern": "must-means-deterministic",
     "difficulty": 2,
     "tags": [],
@@ -827,6 +829,120 @@
     ],
     "verified": "2026-10-06",
     "author": "agent:q-config-cc",
+    "status": "active"
+  },
+  {
+    "id": "claude-code-operation-v11-01",
+    "objective": "claude-code-operation",
+    "domain": 3,
+    "subskills": [
+      "cc.settings",
+      "cc.skills"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A platform team has a release Skill, a hook that blocks unsigned tags, and an MCP server for the deploy system. Each of its eight repositories holds copied versions, and an audit finds three different versions of the hook. Repository owners want one install step and a way to receive updates. How should the team distribute these?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep all three in a template repository, and copy from it whenever a new repository is created",
+        "why": "A template helps at the start, but the eight existing copies would go on drifting apart."
+      },
+      {
+        "id": "b",
+        "text": "Move the hook into managed settings, and leave the Skill and MCP server in each repository",
+        "why": "This would unify the hook, but the other two would still be copied and updated by hand."
+      },
+      {
+        "id": "c",
+        "text": "Turn the hook and the Skill into tools on the MCP server, so that one service holds everything",
+        "why": "The server cannot act as a hook: a blocking check would become something Claude chooses to call."
+      },
+      {
+        "id": "d",
+        "text": "Package all three as one plugin, and publish it through a marketplace that the repositories use",
+        "why": "Correct. A plugin bundles Skills, hooks and MCP servers as one versioned unit, installed and updated from one source."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "The need is packaging and updates for three kinds of extension at once, which is what a plugin is for. Managed settings can enforce the hook and are worth considering for that alone, but they do not solve distribution of the set.",
+    "cue": "eight repositories",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Plugins",
+        "url": "https://code.claude.com/docs/en/plugins"
+      },
+      {
+        "label": "Hooks reference",
+        "url": "https://code.claude.com/docs/en/hooks"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "claude-code-operation-v11-02",
+    "objective": "claude-code-operation",
+    "domain": 3,
+    "subskills": [
+      "cc.headless",
+      "cc.settings"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A repository's settings allow Bash(npm run test *) and Bash(npm run build *). Locally, a developer approves each deploy command by hand and all is well. When the same task runs with claude -p in a pipeline, tests and build succeed, and the deploy step in CI is reported as denied. The team wants CI to deploy but nothing else to be opened up. What should it change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run the pipeline in bypass mode, since the CI container is discarded after every job",
+        "why": "The container is temporary, but this opens every command, which the team ruled out."
+      },
+      {
+        "id": "b",
+        "text": "Add 'You may run the deploy script' to CLAUDE.md, so that Claude knows the step is approved",
+        "why": "CLAUDE.md informs the model; it does not grant permission to run a command."
+      },
+      {
+        "id": "c",
+        "text": "Allow the exact deploy command for the CI run, and leave the other permissions as they are",
+        "why": "Correct. No one is present to approve in a headless run, so the one extra command needs a rule in advance."
+      },
+      {
+        "id": "d",
+        "text": "Allow Bash(npm run *), so that the deploy script is covered by the same kind of rule as the others",
+        "why": "This covers deploy and every other script in the project, now and later."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "An approval that a person gives locally does not exist in an unattended run. Grant exactly the missing command. The wider wildcard is tempting because it looks like the existing rules.",
+    "cue": "the deploy step in CI is reported as denied",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Configure permissions",
+        "url": "https://code.claude.com/docs/en/permissions"
+      },
+      {
+        "label": "Hooks reference",
+        "url": "https://code.claude.com/docs/en/hooks"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
     "status": "active"
   }
 ]

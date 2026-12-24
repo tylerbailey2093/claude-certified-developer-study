@@ -1030,5 +1030,49 @@
     "verified": "2026-10-06",
     "author": "agent:q-api",
     "status": "retired"
+  },
+  {
+    "id": "new-prompt-engineering-02",
+    "objective": "prompt-engineering",
+    "domain": 6,
+    "subskills": [],
+    "type": "single",
+    "select": 1,
+    "stem": "An agent has a single tool named update_record whose description reads only 'updates a record.' The agent's system prompt is thorough but never mentions this tool by name. In testing, the agent calls update_record on read-only requests and supplies malformed arguments roughly a third of the time. Which change is most likely to fix the behavior?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add tool-usage guidance to the system prompt instead of touching the tool's own description",
+        "why": ""
+      },
+      {
+        "id": "b",
+        "text": "Instruct the user, in their turns, to specify exactly when the tool should be used",
+        "why": ""
+      },
+      {
+        "id": "c",
+        "text": "Reduce max_tokens so the agent has less room to over-elaborate before calling the tool",
+        "why": ""
+      },
+      {
+        "id": "d",
+        "text": "Rewrite the tool's description and parameter descriptions with the same clarity given to the system prompt, including when not to call it",
+        "why": ""
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Tool descriptions are prompts: the model conditions its tool-calling decision directly on that text, so a vague description produces the same ambiguity failure a vague system prompt would, just with worse consequences. Adding guidance elsewhere in the system prompt (A) doesn't fix it, because the failure lives at the specific surface the model reads when deciding to call this tool, not at the surface that already exists and clearly isn't reaching it. Pushing the responsibility onto end users every turn (B) is unreliable and doesn't scale, it substitutes a durable, one-time fix with a per-request one. max_tokens (C) caps output length; it has no bearing on which tool gets called or with what arguments.",
+    "cue": "",
+    "pattern": "buried-constraint",
+    "difficulty": 2,
+    "tags": [
+      "retired:Same defect and fix as a published v1.1 sample question."
+    ],
+    "sources": [],
+    "author": "v1-new",
+    "status": "retired"
   }
 ]

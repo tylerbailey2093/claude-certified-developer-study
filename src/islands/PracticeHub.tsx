@@ -73,13 +73,13 @@ export default function PracticeHub({ base = '/', preset }: Props) {
     const diff = difficulty.length ? { difficulty } : {};
     switch (mode) {
       case 'due':
-        return filterBank(bank, { ids: dueIds.length ? dueIds : ['__none__'], ...diff });
+        return filterBank(bank, { ids: dueIds.length ? dueIds : ['__none__'], ...diff }, seen);
       case 'domain':
-        return filterBank(bank, { domains, ...diff });
+        return filterBank(bank, { domains, ...diff }, seen);
       case 'objective':
-        return filterBank(bank, { objectives: [objective], ...diff });
+        return filterBank(bank, { objectives: [objective], ...diff }, seen);
       case 'multi':
-        return filterBank(bank, { type: 'multi', ...diff });
+        return filterBank(bank, { type: 'multi', ...diff }, seen);
       case 'unseen':
         return filterBank(bank, { unseenOnly: true, ...diff }, seen);
       case 'weak': {
@@ -90,10 +90,10 @@ export default function PracticeHub({ base = '/', preset }: Props) {
           .sort((a, b) => b.weight * (1 - b.mastery) - a.weight * (1 - a.mastery))
           .slice(0, 4)
           .map((o) => o.objective);
-        return m.length ? filterBank(bank, { objectives: m, ...diff }) : [];
+        return m.length ? filterBank(bank, { objectives: m, ...diff }, seen) : [];
       }
       default:
-        return filterBank(bank, diff);
+        return filterBank(bank, diff, seen);
     }
   }, [bank, mode, domains, objective, difficulty, dueIds, seen, attempts, version]);
 

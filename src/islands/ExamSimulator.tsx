@@ -449,7 +449,7 @@ function Intro({ history, bankSize, version, onStart, onView }: { history: ExamR
         <p className="callout-title">How this matches the real exam</p>
         <p>
           Questions are drawn in the same proportions as the real exam, preferring ones you haven't seen. You get no feedback until the
-          end. The score shown afterwards is an estimate, because the real scaling isn't published. The pass mark is 720.
+          end. A set of harder questions is kept out of practice until you meet them here. The score shown afterwards is an estimate, because the real scaling isn't published. The pass mark is 720.
         </p>
       </div>
       <p className="faint">{bankSize} original questions. Misses come back later as reviews.</p>

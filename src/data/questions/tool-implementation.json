@@ -132,7 +132,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "A team's weather-alerting tool calls an external forecasting API. The tool definition hardcodes the API key as a default value directly inside the tool's input schema so the agent can pass it through automatically, and the same tool definition is deployed unchanged straight from staging into production.",
+    "stem": "A team's weather-alerting tool calls an external forecasting API. The tool definition hardcodes the API key as a default value directly inside the tool's input schema so the agent can pass it through automatically, and the same tool definition is deployed unchanged straight from staging into production. Which change fixes the design?",
     "options": [
       {
         "id": "a",
@@ -174,7 +174,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "An engineer is designing an agent that runs shell commands on a customer's machine using Anthropic's own Bash tool schema, and separately searches the web using Anthropic's web search tool. She assumes that because both tools come from Anthropic, both are executed on Anthropic's infrastructure and neither requires her own code to run anything.",
+    "stem": "An engineer is designing an agent that runs shell commands on a customer's machine using Anthropic's own Bash tool schema, and separately searches the web using Anthropic's web search tool. She assumes that because both tools come from Anthropic, both are executed on Anthropic's infrastructure and neither requires her own code to run anything. Which statement corrects her assumption?",
     "options": [
       {
         "id": "a",
@@ -183,7 +183,7 @@
       },
       {
         "id": "b",
-        "text": "The Bash tool is a client tool that her own infrastructure must execute and return as a tool_result; web search is a server tool that Anthropic's infrastructure executes and returns as a server_tool_use result",
+        "text": "The Bash tool is a client tool that her own infrastructure must execute and answer with a tool_result; web search is a server tool that Anthropic executes, returning the outcome in a web_search_tool_result block",
         "why": ""
       },
       {
@@ -200,7 +200,7 @@
     "answer": [
       "b"
     ],
-    "explanation": "Whether a tool is client-side or server-side depends on who executes it, not who authored the schema. The Bash tool is Anthropic-defined but still a client tool: her own harness has to run the command and return a tool_result. Web search is genuinely server-side; Anthropic's infrastructure executes it internally and surfaces a server_tool_use result with no tool_result required from her. The first option wrongly assumes authorship implies execution. The third ignores that tools by definition act on something outside the model's parameters. The fourth reverses the actual client/server assignment of the two tools named.",
+    "explanation": "Whether a tool is client-side or server-side depends on who executes it, not who authored the schema. The Bash tool is Anthropic-defined but still a client tool: her own harness has to run the command and return a tool_result. Web search is genuinely server-side; Anthropic's infrastructure executes it internally and returns the outcome in a web_search_tool_result block, with no tool_result required from her; the server_tool_use block is the call, not the result. Assuming Anthropic runs every tool whose schema it wrote confuses authorship with execution. Neither tool answers from training data, and the statement that web search is hers to run reverses the assignment.",
     "cue": "",
     "pattern": "scope-boundary",
     "difficulty": 2,
@@ -216,7 +216,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "An agent has both a read-only list_invoices tool and a void_invoice tool that permanently cancels a customer invoice with no undo. The team originally required a human to confirm every single tool call, but within days support staff started reflexively clicking \"approve\" on every prompt, including for void_invoice.",
+    "stem": "An agent has both a read-only list_invoices tool and a void_invoice tool that permanently cancels a customer invoice with no undo. The team originally required a human to confirm every single tool call, but within days support staff started reflexively clicking \"approve\" on every prompt, including for void_invoice. Which change best restores the protection?",
     "options": [
       {
         "id": "a",
@@ -258,7 +258,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "A platform team maintains one shared tool set used by every agent session, including a rarely used purge_tenant_data tool invoked by only two administrators a few times a year. Every session pays the token cost of that tool's full definition on every request regardless of who is logged in, and tool-selection accuracy has been degrading as the shared set has grown.",
+    "stem": "A platform team maintains one shared tool set used by every agent session, including a rarely used purge_tenant_data tool invoked by only two administrators a few times a year. Every session pays the token cost of that tool's full definition on every request regardless of who is logged in, and tool-selection accuracy has been degrading as the shared set has grown. Which change addresses both problems?",
     "options": [
       {
         "id": "a",
@@ -284,7 +284,7 @@
     "answer": [
       "a"
     ],
-    "explanation": "Every registered tool definition is sent on every request whether or not it's used, and a larger shared set also increases selection ambiguity; scoping a rarely needed, high-privilege tool to only the sessions that need it removes both costs at once. Shortening the name saves a negligible number of tokens and does nothing about ambiguity. A longer description makes the per-request token cost worse without addressing who needs the tool. Moving the tool to MCP is a common misconception: MCP tool definitions are still declared to the model on every request and still consume context tokens, so this doesn't exempt it from the cost described.",
+    "explanation": "Tool definitions that are loaded up front cost tokens on every request, and a larger set makes selection harder. Limiting a rare, high-privilege tool to the sessions that need it removes both costs and shrinks who can trigger it. A shorter name saves almost nothing, and a longer description adds tokens. Moving the tool to an MCP server does not by itself remove the cost: what helps is deferring its definition, for example with tool search, wherever the tool is hosted.",
     "cue": "",
     "pattern": "buried-constraint",
     "difficulty": 2,
@@ -292,5 +292,271 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "tool-implementation-v11-01",
+    "objective": "tool-implementation",
+    "domain": 8,
+    "subskills": [
+      "tool.function-calling",
+      "tool.toolset"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A returns agent calls search_orders before most replies. The tool returns 48 fields for each of up to 80 matching orders, about 31,000 tokens per call, and traces show the agent often quoting the status of a neighboring order. The agent needs only the order ID, status and delivery date to decide what to do next. Which change best addresses both the wrong answers and the token use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a system prompt rule telling the agent to read the full result carefully and match each status to its order ID",
+        "why": "The rule asks for more care over the same noisy payload; every call still loads about 31,000 tokens and the confusion remains."
+      },
+      {
+        "id": "b",
+        "text": "Place a cache breakpoint after each tool result so that repeated reads of the same orders are billed at the lower rate",
+        "why": "Caching can lower the price of tokens that are read again, but the model still has to find one row among 80 bulky ones."
+      },
+      {
+        "id": "c",
+        "text": "Clear older search results from context automatically so that only the most recent order search remains visible",
+        "why": "Clearing helps when old results pile up; here a single fresh result is already too large and too noisy."
+      },
+      {
+        "id": "d",
+        "text": "Return only the three fields the agent uses, add filter parameters, and cap results with a way to request more",
+        "why": "Correct. Returning only high-signal fields removes the noise the model has to pick through, and filters plus a cap shrink every call at the source."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "The evidence points at one oversized response, not at a history of them. Tool results should carry only what the model needs for its next step. Clearing old results is tempting, but the wrong neighbor appears inside the latest result.",
+    "cue": "48 fields for each of up to 80 matching orders",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define tools",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "tool-implementation-v11-02",
+    "objective": "tool-implementation",
+    "domain": 8,
+    "subskills": [
+      "tool.errors"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A logistics assistant tells customers that they have no shipments whenever the carrier's API is slow. The trace shows the call timing out after 10 seconds, the tool's exception handler returns an empty list, and Claude answers from that result. The same requests succeed seconds later. Which change to the tool most directly corrects the behavior?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Return a result marked is_error that says the carrier timed out and the lookup can be retried",
+        "why": "Correct. The model can only react to a failure it can see; an explicit error with a next step separates 'lookup failed' from 'nothing found'."
+      },
+      {
+        "id": "b",
+        "text": "Extend the tool description to explain that an empty list may mean either no shipments or a carrier outage",
+        "why": "The model would know the result is ambiguous but still could not tell which case it is facing on this call."
+      },
+      {
+        "id": "c",
+        "text": "Set tool_choice so that Claude must call the shipment lookup again before it writes any reply to the customer",
+        "why": "Forcing another call does not reveal that the first one failed, and it adds a call to every healthy lookup."
+      },
+      {
+        "id": "d",
+        "text": "Raise the timeout from 10 to 60 seconds so that slow carrier responses arrive before the handler runs",
+        "why": "Fewer calls would time out, but any that still do would again be reported as an empty list."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "The handler turns a failure into valid-looking data, so Claude's answer is a reasonable reading of bad input. Report failures as failures with is_error and a useful message. A longer timeout reduces how often it happens and leaves the defect in place.",
+    "cue": "returns an empty list",
+    "pattern": "diagnosis",
+    "difficulty": 2,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Handle tool calls",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "tool-implementation-v11-03",
+    "objective": "tool-implementation",
+    "domain": 8,
+    "subskills": [
+      "tool.function-calling",
+      "tool.errors"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An agent loop runs tool calls concurrently. When Claude requests three lookups in one turn and one of them fails, the next request is rejected with a 400 error saying tool_use ids were found without tool_result blocks. The code collects results in a list, skips any call that raised an exception, and sends the list in one user message. What should change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Append a tool_result for every tool_use id, with is_error set on the lookup that failed",
+        "why": "Correct. Each tool_use block needs a matching tool_result in the next user message, even when the tool failed."
+      },
+      {
+        "id": "b",
+        "text": "Send each tool_result in its own user message so that one failed lookup cannot affect the other two",
+        "why": "Splitting results breaks the rule that all results follow the tool-use turn together, and the failed id is still unanswered."
+      },
+      {
+        "id": "c",
+        "text": "Wait and resend the message list unchanged, because running lookups in parallel can cause passing errors",
+        "why": "A 400 reports a malformed request; the same message list fails the same way however long the code waits."
+      },
+      {
+        "id": "d",
+        "text": "Remove the failed tool_use block from the assistant message so that the ids in both messages match",
+        "why": "Editing the assistant turn hides the failure from Claude and rewrites history that should be passed back unchanged."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "The 400 names the defect: one id has no answer because the code dropped it. Every tool_use needs a tool_result, and a failure is a valid result. Backoff is for rate limits and overload, not for an invalid request.",
+    "cue": "skips any call that raised an exception",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Handle tool calls",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "tool-implementation-v11-04",
+    "objective": "tool-implementation",
+    "domain": 8,
+    "subskills": [
+      "tool.toolset"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An operations agent exposes 140 internal tools, and their definitions use about 60,000 input tokens before the user has typed anything. Logs show that five of them handle most requests, while the rest are needed a few times a week. Users also report that the agent picks a similar but wrong tool. All 140 must remain available. Which change best fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the five common tools loaded, and defer the other definitions behind a tool search tool",
+        "why": "Correct. Deferred definitions stay out of context until searched for, which cuts the up-front tokens and narrows the set the model chooses from."
+      },
+      {
+        "id": "b",
+        "text": "Split the tools over several MCP servers so that each server presents a shorter list of definitions to the agent",
+        "why": "Spreading tools across servers changes who hosts them; connected servers can still place every definition in context."
+      },
+      {
+        "id": "c",
+        "text": "Cache the full block of 140 definitions so that repeated requests read them at the reduced input rate",
+        "why": "Caching lowers the cost of the definitions but leaves all 140 competing for selection, so wrong picks continue."
+      },
+      {
+        "id": "d",
+        "text": "Move the 140 definitions into the system prompt as text and let the agent name the tool it wants to run",
+        "why": "This gives up structured tool calls and still loads every definition into context on each request."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "Two symptoms share one cause: too many definitions in view. Deferring rarely used tools addresses both cost and selection while keeping everything available. Caching is the tempting answer because it fixes the bill alone.",
+    "cue": "five of them handle most requests",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Tool search tool",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+      },
+      {
+        "label": "Define tools",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "tool-implementation-v11-05",
+    "objective": "tool-implementation",
+    "domain": 8,
+    "subskills": [
+      "tool.approval"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A billing agent on the Agent SDK can call issue_credit. Policy says credits above $500 need approval from a person, and smaller ones should not wait. The team listed issue_credit in allowed_tools and put the check in a canUseTool callback that pauses large credits. In testing, a $900 credit went straight through and the callback never ran. What explains this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The callback receives the tool name without its arguments, so it could not see that the amount was above $500",
+        "why": "The callback is given the tool input; it did not see this call because it was never invoked."
+      },
+      {
+        "id": "b",
+        "text": "The allow rule approved the call first, so the callback was not reached; move the check into a PreToolUse hook",
+        "why": "Correct. Allow rules are evaluated before canUseTool, while hooks run before the rules and can deny a call that an allow rule matches."
+      },
+      {
+        "id": "c",
+        "text": "The callback runs only in bypass mode, so the agent has to be started in that mode for the check to apply",
+        "why": "Bypass mode approves calls by itself; it makes the callback less likely to be reached, not more."
+      },
+      {
+        "id": "d",
+        "text": "The model decided that approval was unnecessary, so the $500 limit should also be stated in the system prompt",
+        "why": "The model does not decide whether the callback runs; that depends on the permission flow."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "The clue is that the callback never ran, which points at evaluation order: hooks, then deny, ask, mode and allow rules, and canUseTool last. Pre-approving the tool ended the process early. Removing it from allowed_tools would also reach the callback.",
+    "cue": "credits above $500 need approval from a person",
+    "pattern": "must-means-deterministic",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Agent SDK permissions",
+        "url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

@@ -39,7 +39,9 @@
     "cue": "arguing that generic IT frameworks predate language models and cannot handle non-deterministic output",
     "pattern": "scope-boundary",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "GitHub: What is the SDLC?",
@@ -658,7 +660,9 @@
     "cue": "By the 18th of the month the error budget is already spent",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Good housekeeping for error budgets (CRE life lessons)",
