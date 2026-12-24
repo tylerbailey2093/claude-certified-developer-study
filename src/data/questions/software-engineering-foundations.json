@@ -1031,7 +1031,9 @@
     "cue": "removes the old name",
     "pattern": "buried-constraint",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Semantic Versioning 2.0.0 (spec source)",
@@ -1869,7 +1871,9 @@
     "cue": "each claim category must be switchable back to the old path",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Azure Architecture Center: Strangler Fig pattern (source)",

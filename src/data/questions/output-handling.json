@@ -116,7 +116,7 @@
     "answer": [
       "b"
     ],
-    "explanation": "Schema-valid and semantically correct are different guarantees. The schema confirms shape, types, and required fields; it says nothing about whether account_id actually belongs to the right customer, that requires a separate domain-level check. Nothing in the stem indicates the schema itself is broken (A), a technically valid document is not evidence of a malformed schema. Constrained decoding did its job producing well-formed output (C); reverting to prompt-only JSON requests would remove that structural guarantee without adding the missing semantic check. Retrying the same extraction (D) doesn't fix a systematically wrong mapping and still skips the validation step that was actually missing.",
+    "explanation": "Schema-valid and semantically correct are different guarantees. The schema confirms shape, types, and required fields; it says nothing about whether account_id actually belongs to the right customer, that requires a separate domain-level check. Nothing in the stem indicates the schema itself is broken; a technically valid document is not evidence of a malformed schema. Constrained decoding did its job producing well-formed output; reverting to prompt-only JSON requests would remove that structural guarantee without adding the missing semantic check. Retrying the same extraction doesn't fix a systematically wrong mapping and still skips the validation step that was actually missing.",
     "cue": "",
     "pattern": "buried-constraint",
     "difficulty": 2,
@@ -158,7 +158,7 @@
     "answer": [
       "c"
     ],
-    "explanation": "Checking stop_reason in code and gating on it is a deterministic control the reviewer's compliance can't undermine, exactly the distinction between a request and a guarantee that a 'must never' requirement calls for. A prompt instruction to the reviewer (A) and a style guide (B) both depend on a human noticing and complying every single time, which is precisely the failure already happening. A larger max_tokens value (D) reduces how often truncation occurs but doesn't eliminate it, 'rare enough to ignore' is not the same as never, and max_tokens can still be hit.",
+    "explanation": "Checking stop_reason in code and gating on it is a deterministic control the reviewer's compliance can't undermine, exactly the distinction between a request and a guarantee that a 'must never' requirement calls for. A prompt instruction to the reviewer and a style guide both depend on a human noticing and complying every single time, which is precisely the failure already happening. A larger max_tokens value reduces how often truncation occurs but doesn't eliminate it, 'rare enough to ignore' is not the same as never, and max_tokens can still be hit.",
     "cue": "",
     "pattern": "must-means-deterministic",
     "difficulty": 2,
@@ -166,5 +166,279 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "output-handling-v11-01",
+    "objective": "output-handling",
+    "domain": 6,
+    "subskills": [
+      "out.skepticism",
+      "out.validation"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An HR assistant gets the full handbook in each request. In an eval of 200 questions, it is right on 133 of the 140 that the handbook covers; on the 60 it does not cover, 24 answers state a policy that does not exist. The prompt says 'Use the handbook to give employees a helpful, complete answer.' Which change should be tried first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the effort level, so that Claude checks the handbook more carefully before it answers",
+        "why": "More checking may help, but the instruction would still push for a complete answer when none exists."
+      },
+      {
+        "id": "b",
+        "text": "Replace the full handbook with the five most relevant passages, so that Claude sees less unrelated text",
+        "why": "The full source is already present; retrieval would not tell Claude what to do when nothing applies."
+      },
+      {
+        "id": "c",
+        "text": "Ask Claude to quote the handbook passage behind each answer before it writes the final reply",
+        "why": "Quoting helps grounding, but without permission to decline, Claude may quote a loosely related passage and still answer."
+      },
+      {
+        "id": "d",
+        "text": "Tell Claude to answer only from the handbook and to say so when the handbook does not cover a question",
+        "why": "Correct. The prompt asks for completeness and never allows for silence; the errors sit exactly where that matters."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Splitting the results shows covered questions are fine and uncovered ones are not. 'Helpful, complete' rewards filling the gap, so the first fix is an explicit way to decline. Quoting is a good second layer once declining is allowed.",
+    "cue": "on the 60 it does not cover, 24 answers state a policy",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      },
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "output-handling-v11-02",
+    "objective": "output-handling",
+    "domain": 6,
+    "subskills": [
+      "out.structured"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A legal-research feature must show the exact source passage for each claim, so the team turned on citations for its document blocks. It also needs JSON for the front end, so it added output_config.format with a schema. Every request now returns a 400 error. Users must be able to trust that each quoted passage exists in the source. What should the team do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep both features and retry failed requests with backoff, since the documents may be exceeding a temporary limit",
+        "why": "A 400 reports an invalid request, so sending the same combination again gives the same error."
+      },
+      {
+        "id": "b",
+        "text": "Keep the schema, turn citations off, and add a required quote field so that the model copies each passage itself",
+        "why": "The JSON would be valid, but nothing ensures that a quote written by the model exists in the source."
+      },
+      {
+        "id": "c",
+        "text": "Keep both features and set strict mode on the schema, so that the cited passages are validated along with it",
+        "why": "Strict validation covers the shape of the output and does not remove the conflict between the two features."
+      },
+      {
+        "id": "d",
+        "text": "Keep citations on, drop the schema from that request, and have application code build the JSON from the cited blocks",
+        "why": "Correct. The two features cannot be combined; citations return valid pointers into the documents that code can turn into JSON."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Citations interleave source pointers with text, which a fixed JSON schema does not allow, so the API rejects the pair. The requirement that passages really exist decides which one to keep. A quote field gives valid JSON around possibly invented text.",
+    "cue": "returns a 400 error",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Citations",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      },
+      {
+        "label": "Structured outputs",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "output-handling-v11-03",
+    "objective": "output-handling",
+    "domain": 6,
+    "subskills": [
+      "out.skepticism"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A contract assistant searches 40,000 agreements, passes eight passages to Claude, and replies 'not found' when they do not answer the question. For one supplier, users know that a notice period exists, yet the assistant says 'not found'. The trace shows that the notice-period clause is not among the eight passages. Which fix targets the cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Turn on citations so that each answer points to the passage that contains the notice period",
+        "why": "Citations point to supplied text; they cannot cite a clause that was never supplied."
+      },
+      {
+        "id": "b",
+        "text": "Raise the effort level so that Claude reads the eight passages more thoroughly before replying",
+        "why": "The clause is not in those passages, so closer reading cannot find it."
+      },
+      {
+        "id": "c",
+        "text": "Relax the 'not found' instruction so that Claude gives its best estimate when passages are incomplete",
+        "why": "This replaces an honest miss with an invented notice period, which is worse in a contract tool."
+      },
+      {
+        "id": "d",
+        "text": "Improve the search step, for example with a supplier filter and keyword matching alongside embeddings",
+        "why": "Correct. The model answered properly from what it received; the clause was lost before generation, so retrieval needs the fix."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Isolate the stage first: the trace shows the evidence never reached the model. 'Not found' was the correct output for that input. Relaxing the instruction looks like progress because answers would appear, but they would have no source.",
+    "cue": "the notice-period clause is not among the eight passages",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      },
+      {
+        "label": "Citations",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "output-handling-v11-04",
+    "objective": "output-handling",
+    "domain": 6,
+    "subskills": [
+      "out.defensive-parsing"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A pipeline uses a JSON schema to extract fields from medical-device reports. About 1% of records crash the parser. The logs show that those responses have HTTP status 200 and a stop_reason of refusal, with no JSON in the content. The job currently sends each crashed record again up to five times. Which change is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wrap the parser in a try/except block that returns an empty record so that the batch can finish",
+        "why": "The job would finish, but refused records would enter the dataset looking like reports with no findings."
+      },
+      {
+        "id": "b",
+        "text": "Raise the retry limit and add backoff, because a 1% failure rate suggests a passing service problem",
+        "why": "The logs name a refusal, not a service error, so repeating the request mostly repeats the outcome."
+      },
+      {
+        "id": "c",
+        "text": "Check stop_reason before parsing, and send refused records to a review queue instead of retrying them",
+        "why": "Correct. The schema applies to completed output; a refusal is a different outcome that needs its own path."
+      },
+      {
+        "id": "d",
+        "text": "Loosen the schema by making each field optional so that shorter responses can still be validated",
+        "why": "The response contains no JSON at all, so there is nothing for a looser schema to accept."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "A 200 status means the call completed, not that the output is usable. Reading stop_reason first separates refusals from finished answers. A fallback model is another valid path for them. Returning an empty record is the most harmful choice because it turns a visible failure into wrong data.",
+    "cue": "stop_reason of refusal",
+    "pattern": "diagnosis",
+    "difficulty": 2,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Structured outputs",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "output-handling-v11-05",
+    "objective": "output-handling",
+    "domain": 6,
+    "subskills": [
+      "out.structured",
+      "out.validation"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An extraction job reads employment letters into a schema whose required fields include end_date as a date string. Every response passes validation. An audit finds that many letters give no end date, and in those records Claude has filled in a plausible one. Which change most directly fixes this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Send each record a second time and keep only the dates on which both of the responses agree",
+        "why": "Both runs face the same forced field and may agree on the same likely date."
+      },
+      {
+        "id": "b",
+        "text": "Add a validation step that rejects any end_date falling before the start date or too far in the future",
+        "why": "Range checks catch impossible dates, but the invented ones are plausible and would pass."
+      },
+      {
+        "id": "c",
+        "text": "Set strict mode on the schema so that Claude can only return dates that appear in the letter",
+        "why": "Strict validation enforces type and shape; it cannot check a value against the source text."
+      },
+      {
+        "id": "d",
+        "text": "Allow null for end_date and tell Claude to return null when the letter gives no end date",
+        "why": "Correct. The schema demanded a date in every case, so an honest answer was impossible; null makes absence something the model can express."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Passing validation shows the shape is right, not that the value is true. A required field with no way to say 'absent' pushes the model to fill it. Plausibility checks are worth having but cannot spot a believable invention.",
+    "cue": "many letters give no end date",
+    "pattern": "buried-constraint",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Structured outputs",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

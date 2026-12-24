@@ -639,13 +639,13 @@
       },
       {
         "id": "c",
-        "text": "Point the service at a dateless alias so future releases are picked up without a deploy",
-        "why": "Older-style aliases move to newer snapshots, letting a model change reach production without the eval gate."
+        "text": "Point the service at an alias that moves to newer snapshots, so updates arrive without a deploy",
+        "why": "A moving alias lets a model change reach production without passing the eval gate."
       },
       {
         "id": "d",
         "text": "Reuse the existing token budgets, since tokenization does not change between releases",
-        "why": "Newer generations use a tokenizer that produces about 30% more tokens, so budgets must be recounted."
+        "why": "Tokenizers can change between releases, so token budgets need to be recounted on the new model rather than assumed."
       },
       {
         "id": "e",

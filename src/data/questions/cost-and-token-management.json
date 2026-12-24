@@ -648,5 +648,58 @@
     "verified": "2026-10-06",
     "author": "agent:q-cost-context",
     "status": "active"
+  },
+  {
+    "id": "cost-and-token-management-v11-01",
+    "objective": "cost-and-token-management",
+    "domain": 5,
+    "subskills": [
+      "cost.checkpointing",
+      "cost.tracking"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A coding agent moves its one cache breakpoint to the newest block on every turn. For the first few turns, usage shows large cache reads. Then some turns add 30 or more tool_use and tool_result blocks, and on the next request cache reads fall to zero while cache writes jump to the full history. Requests are seconds apart and earlier blocks are unchanged. What fixes this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set an extra breakpoint partway through long turns, so an earlier cache entry is always within reach",
+        "why": "Correct. The lookup checks only about 20 blocks back from a breakpoint, so a turn that adds 30 leaves the last entry out of range."
+      },
+      {
+        "id": "b",
+        "text": "Shorten the tool results, so that each turn adds fewer tokens to the part that has to be cached",
+        "why": "The limit that matters here is the number of blocks, so shorter results leave the same gap."
+      },
+      {
+        "id": "c",
+        "text": "Keep the breakpoint fixed on the system prompt, so that it never moves away from a cached entry",
+        "why": "The system prompt would be read from cache, but the growing history would be billed in full every turn."
+      },
+      {
+        "id": "d",
+        "text": "Use the one-hour cache duration, so that the entry written on the previous turn is still available",
+        "why": "Requests are seconds apart, so the previous entry has not expired; the lookup simply does not reach it."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "The pattern is the clue: caching works until a turn adds many blocks at once. A breakpoint finds earlier entries only within a limited number of blocks, so long turns need one in between. A longer duration is the reflex answer to missing reads, but nothing here has expired.",
+    "cue": "some turns add 30 or more tool_use and tool_result blocks",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Prompt caching",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

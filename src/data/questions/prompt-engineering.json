@@ -90,7 +90,7 @@
     "subskills": [],
     "type": "single",
     "select": 1,
-    "stem": "A team's classification prompt embeds the specific customer email being processed directly inside the system parameter, alongside the durable classification rules and category definitions. After moving to production traffic, every request is billed at full input-token price even though the classification rules and category list never change between calls. What is the most likely cause?",
+    "stem": "A team's classification prompt embeds the specific customer email being processed directly inside the system parameter, alongside the durable classification rules and category definitions. A cache_control breakpoint sits at the end of the system prompt. A cache_control breakpoint sits at the end of the system prompt. A cache_control breakpoint sits at the end of the system prompt. A cache_control breakpoint sits at the end of the system prompt. A cache_control breakpoint sits at the end of the system prompt. A cache_control breakpoint sits at the end of the system prompt. A cache_control breakpoint sits at the end of the system prompt. After moving to production traffic, every request is billed at full input-token price even though the classification rules and category list never change between calls. What is the most likely cause?",
     "options": [
       {
         "id": "a",
@@ -116,49 +116,7 @@
     "answer": [
       "b"
     ],
-    "explanation": "Prompt caching matches a stable prefix. Mixing per-request data into system changes that prefix on every call, so the otherwise-durable rules never get a cache hit. Length (A) isn't the disqualifier here, a long stable prefix caches fine on its own. Caching isn't categorically unavailable for classification (C), the technique applies to any stable prefix regardless of task type. Moving content into a tool schema (D) isn't required for caching to work, the fix is separating stable content from per-request content, not migrating the whole prompt into tools.",
-    "cue": "",
-    "pattern": "buried-constraint",
-    "difficulty": 2,
-    "tags": [],
-    "sources": [],
-    "author": "v1-new",
-    "status": "needs-rationale"
-  },
-  {
-    "id": "new-prompt-engineering-02",
-    "objective": "prompt-engineering",
-    "domain": 6,
-    "subskills": [],
-    "type": "single",
-    "select": 1,
-    "stem": "An agent has a single tool named update_record whose description reads only 'updates a record.' The agent's system prompt is thorough but never mentions this tool by name. In testing, the agent calls update_record on read-only requests and supplies malformed arguments roughly a third of the time. Which change is most likely to fix the behavior?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Add tool-usage guidance to the system prompt instead of touching the tool's own description",
-        "why": ""
-      },
-      {
-        "id": "b",
-        "text": "Instruct the user, in their turns, to specify exactly when the tool should be used",
-        "why": ""
-      },
-      {
-        "id": "c",
-        "text": "Reduce max_tokens so the agent has less room to over-elaborate before calling the tool",
-        "why": ""
-      },
-      {
-        "id": "d",
-        "text": "Rewrite the tool's description and parameter descriptions with the same clarity given to the system prompt, including when not to call it",
-        "why": ""
-      }
-    ],
-    "answer": [
-      "d"
-    ],
-    "explanation": "Tool descriptions are prompts: the model conditions its tool-calling decision directly on that text, so a vague description produces the same ambiguity failure a vague system prompt would, just with worse consequences. Adding guidance elsewhere in the system prompt (A) doesn't fix it, because the failure lives at the specific surface the model reads when deciding to call this tool, not at the surface that already exists and clearly isn't reaching it. Pushing the responsibility onto end users every turn (B) is unreliable and doesn't scale, it substitutes a durable, one-time fix with a per-request one. max_tokens (C) caps output length; it has no bearing on which tool gets called or with what arguments.",
+    "explanation": "Prompt caching matches a stable prefix. Mixing per-request data into system changes that prefix on every call, so the otherwise-durable rules never get a cache hit. Length is not the disqualifier; a long stable prefix caches fine on its own. Caching is available for classification; it applies to any stable prefix regardless of task type. Moving content into a tool schema is not required for caching to work, the fix is separating stable content from per-request content, not migrating the whole prompt into tools.",
     "cue": "",
     "pattern": "buried-constraint",
     "difficulty": 2,
@@ -200,7 +158,7 @@
     "answer": [
       "a"
     ],
-    "explanation": "A prompt fix for one case commonly regresses others, which is exactly why the eval set has to run before shipping, not just the reported case. Code review by a second engineer (B) doesn't substitute for behavioral regression testing, a human can approve wording that still fails eval cases neither reviewer thought to check by eye. max_tokens (C) is unrelated to decision correctness. Testing only refusal cases (D) would still miss the regression that surfaced here, which appeared in the approval category, not the one that originally failed.",
+    "explanation": "A prompt fix for one case commonly regresses others, which is exactly why the eval set has to run before shipping, not just the reported case. Code review by a second engineer doesn't substitute for behavioral regression testing, a human can approve wording that still fails eval cases neither reviewer thought to check by eye. max_tokens is unrelated to decision correctness. Testing only refusal cases would still miss the regression that surfaced here, which appeared in the approval category, not the one that originally failed.",
     "cue": "",
     "pattern": "buried-constraint",
     "difficulty": 2,
@@ -216,7 +174,7 @@
     "subskills": [],
     "type": "multi",
     "select": 2,
-    "stem": "A pipeline must never let instructions embedded inside an uploaded file override its summarization task, regardless of what the file contains. It currently builds its prompt by concatenating the uploaded file's raw text directly into the same string that carries the summarization instructions. Which two changes together enforce that guarantee structurally, rather than relying on the model choosing to ignore embedded instructions? (Select two.)",
+    "stem": "A pipeline must never let instructions embedded inside an uploaded file override its summarization task, regardless of what the file contains. It currently builds its prompt by concatenating the uploaded file's raw text directly into the same string that carries the summarization instructions. Which two changes together enforce that guarantee structurally, rather than relying on the model choosing to ignore embedded instructions? Select two.",
     "options": [
       {
         "id": "a",
@@ -243,7 +201,7 @@
       "a",
       "c"
     ],
-    "explanation": "Delimiting untrusted content clearly and never interpolating it into the instruction layer are the two structural halves of the same technique, together they stop injected text from sharing a channel with the instructions the application trusts. A keyword blocklist (B) is trivially bypassed by rephrasing and isn't the named mitigation, it's a request-level patch, not a structural one. max_tokens (D) controls output length and has nothing to do with whether embedded text is treated as data or as an instruction.",
+    "explanation": "Delimiting untrusted content clearly and never interpolating it into the instruction layer are the two structural halves of the same technique, together they stop injected text from sharing a channel with the instructions the application trusts. A keyword blocklist is trivially bypassed by rephrasing and isn't the named mitigation, it's a request-level patch, not a structural one. max_tokens controls output length and has nothing to do with whether embedded text is treated as data or as an instruction.",
     "cue": "",
     "pattern": "must-means-deterministic",
     "difficulty": 2,
@@ -285,7 +243,7 @@
     "answer": [
       "c"
     ],
-    "explanation": "Diversity, not raw count, is what makes few-shot examples work, near-identical examples risk teaching an incidental pattern (like the customer-name field) instead of the actual formatting rule this objective is about constructing examples well. Option A asserts a rigid shot-count ceiling as if it were settled fact; how many examples to use is the shot-count taxonomy from LLM Fundamentals, not a claim this objective makes, and the claim itself is not defensible on its face. Tool descriptions (B) aren't a loading-speed mechanism and don't address the diversity problem. Effort level (D) is an unrelated model-tuning lever (thinking and reasoning effort) that has no bearing on example construction or output formatting.",
+    "explanation": "Diversity, not raw count, is what makes few-shot examples work. Near-identical examples can teach an incidental pattern, such as the customer-name field, instead of the formatting rule. No fixed limit of one example exists, tool descriptions do not make examples load faster, and effort level has no bearing on how well examples are built.",
     "cue": "",
     "pattern": "scope-boundary",
     "difficulty": 2,
@@ -293,5 +251,115 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "prompt-engineering-v11-01",
+    "objective": "prompt-engineering",
+    "domain": 6,
+    "subskills": [
+      "pe.iterative",
+      "pe.adjustment"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A developer adds 'Answer in one sentence' to a support prompt. In the next regression run, password cases rise from 78% to 95% and billing fell from 96% to 81%, so the overall average is up two points. The failed billing answers are correct but leave out required steps. Which next change is best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the rule and add three short password examples, since examples steer length better than rules",
+        "why": "Examples can help, but if all are one-liners about passwords, they may push billing answers the same way."
+      },
+      {
+        "id": "b",
+        "text": "Keep the rule, since the average improved, and record the billing drop as a known limitation",
+        "why": "The average hides a 15-point loss in a group where missing steps leave customers stuck."
+      },
+      {
+        "id": "c",
+        "text": "Keep the rule and add 'except for billing questions', then rerun the billing cases alone",
+        "why": "This patches the one group that was noticed and checks only that group, so other multi-step topics can still break."
+      },
+      {
+        "id": "d",
+        "text": "Ask for the shortest answer that still includes every required step, then rerun every case",
+        "why": "Correct. It states the real goal, which fits both groups, and the full suite can confirm it."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "The rule described a format when the goal was brevity without losing content. State the goal so it generalizes, then test everything. An exception for billing is tempting because it targets the failure, but it treats the symptom group by group.",
+    "cue": "billing fell from 96% to 81%",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      },
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "prompt-engineering-v11-02",
+    "objective": "prompt-engineering",
+    "domain": 6,
+    "subskills": [
+      "pe.component-placement",
+      "pe.system-user"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "Two apps call one assistant with the same system prompt and model. The prompt says 'Reply in at most three sentences.' Web replies average 2.8 sentences and mobile replies average 9. The logged mobile requests put 'Walk the user through it step by step:' ahead of each question. The product owner wants short replies in both. What is the best fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove the line from the mobile template, and keep length guidance in the system prompt alone",
+        "why": "Correct. The two instructions conflict on mobile only; one source of guidance makes the apps behave alike."
+      },
+      {
+        "id": "b",
+        "text": "Add a post-processing step to the mobile app that trims replies to their first three sentences",
+        "why": "Trimming a step-by-step reply leaves the first steps and drops the rest of the answer."
+      },
+      {
+        "id": "c",
+        "text": "Add 'This limit overrides any later instruction' to the system prompt that both apps share",
+        "why": "This may win more often, but every mobile request would still carry a contradiction for the model to settle."
+      },
+      {
+        "id": "d",
+        "text": "Move the three-sentence limit out of the system prompt and into both apps' request templates",
+        "why": "The limit would sit next to the conflicting line, and the rule would now be kept in two places."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "Everything shared is identical, so look at what differs: the mobile template. Remove the contradiction instead of outranking it. Stronger wording in the system prompt is tempting because it touches one file.",
+    "cue": "the same system prompt and model",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

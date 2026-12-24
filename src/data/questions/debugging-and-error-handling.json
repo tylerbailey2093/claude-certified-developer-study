@@ -647,5 +647,219 @@
     "verified": "2026-10-06",
     "author": "agent:q-tf-debugging",
     "status": "active"
+  },
+  {
+    "id": "debugging-and-error-handling-v11-01",
+    "objective": "debugging-and-error-handling",
+    "domain": 4,
+    "subskills": [
+      "dbg.traces",
+      "dbg.isolation"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A classifier flags customer messages that report a safety problem so that a person can call back the same day. In production, about 3% of messages are safety reports. A new prompt scores 97% accuracy on a random sample, and the team wants to release it. Which measurement should decide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Overall accuracy on a random sample ten times larger, so that the 97% figure is more certain",
+        "why": "A prompt that flags nothing would also score about 97%, however large the sample becomes."
+      },
+      {
+        "id": "b",
+        "text": "The share of real safety reports that it catches, on a labeled set with enough of them to judge",
+        "why": "Correct. Missing a report is the costly error, and recall on a set rich in positives is what measures it."
+      },
+      {
+        "id": "c",
+        "text": "Agreement between two runs of the prompt on the same messages, to show that it is stable",
+        "why": "Two runs can agree on missing the same reports, so stability does not show correctness."
+      },
+      {
+        "id": "d",
+        "text": "Average similarity between its explanations and those written by an experienced support agent",
+        "why": "Similar wording says little about whether the right messages were flagged."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "With 3% positives, 97% accuracy is what you get by never flagging anything. Choose the metric that matches the costly mistake. A larger random sample makes a misleading number more precise.",
+    "cue": "about 3% of messages are safety reports",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "debugging-and-error-handling-v11-02",
+    "objective": "debugging-and-error-handling",
+    "domain": 4,
+    "subskills": [
+      "dbg.isolation",
+      "dbg.traces"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A travel chatbot asks again for a booking reference that the customer gave in the first message. It happens only in long chats. Prompt caching is off, and the logs show that input_tokens is about 6,100 on both turn 12 and turn 40, the stop_reason is end_turn, and replies are otherwise accurate. Raising the effort level did not help. Where does the fault most likely lie?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the application, which is dropping early messages before it sends each request",
+        "why": "Correct. Input that stays flat as a chat grows means history is being trimmed, so the reference never reaches the model."
+      },
+      {
+        "id": "b",
+        "text": "In the output limit, which ends each reply before Claude can restate the stored reference",
+        "why": "A stop_reason of end_turn shows that the replies finished normally."
+      },
+      {
+        "id": "c",
+        "text": "In the prompt, which does not tell Claude to look for the reference before asking for it",
+        "why": "An instruction to look cannot help when the message holding the reference is absent from the request."
+      },
+      {
+        "id": "d",
+        "text": "In the model, whose attention to early details weakens as the conversation gets longer",
+        "why": "If the full chat were being sent, input tokens would keep rising between turn 12 and turn 40."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "The API is stateless, so without caching input_tokens should grow with a conversation. A flat count shows the integration is trimming it. Weak recall in long chats is a real effect, which makes it tempting, but the token figures rule it out.",
+    "cue": "input_tokens is about 6,100 on both turn 12 and turn 40",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Prompt caching",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      },
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "debugging-and-error-handling-v11-03",
+    "objective": "debugging-and-error-handling",
+    "domain": 4,
+    "subskills": [
+      "dbg.isolation"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A document assistant is graded each release by an LLM judge on 60 cases, and judge scores have stayed between 4.6 and 4.7 out of 5 for four releases. The judge agrees with human graders on 93% of those cases. Over the same period, complaints doubled, mostly about scanned forms. What should the team do first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add instructions for scanned forms to the prompt, and release if the judge's score stays above 4.6",
+        "why": "The change may be right, but a score on the same cases would not show whether scanned forms improved."
+      },
+      {
+        "id": "b",
+        "text": "Recalibrate the judge against human graders, since its scores disagree with what users are reporting",
+        "why": "Agreement of 93% shows the judge is reliable on these cases; the complaints concern inputs it may never see."
+      },
+      {
+        "id": "c",
+        "text": "Sample real requests, including scanned forms, label them, and add them to the 60 cases",
+        "why": "Correct. The judge is sound on what it sees, so the likely gap is that the cases no longer represent real traffic."
+      },
+      {
+        "id": "d",
+        "text": "Widen the judge's scale from 5 points to 10 so that small declines between releases become visible",
+        "why": "Finer scoring of the same cases cannot reveal a problem with inputs that are not among them."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "Rule out the judge first: it matches people on these cases. What remains is coverage, since the complaints come from inputs the suite may not hold. Recalibration is the usual reflex when scores and users disagree, but the 93% answers that.",
+    "cue": "judge scores have stayed between 4.6 and 4.7",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "debugging-and-error-handling-v11-04",
+    "objective": "debugging-and-error-handling",
+    "domain": 4,
+    "subskills": [
+      "dbg.isolation"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A team is testing a prompt change on 50 cases. On three runs, the unchanged prompt has scored 42, 45 and 43; the new one, which is 20% cheaper, was run once and scored 46. A release needs evidence that quality did not drop. Which conclusion is best supported?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The new prompt is better, since 46 is higher than every one of the unchanged prompt's three scores",
+        "why": "One run can land above a range that already spans three points without the prompt being better."
+      },
+      {
+        "id": "b",
+        "text": "The scores are too noisy to use, so the team should choose the cheaper prompt on cost alone",
+        "why": "Noise calls for more runs or cases, not for dropping the check that the release requires."
+      },
+      {
+        "id": "c",
+        "text": "The case set should be changed first, because a stable set would give the same score on each run",
+        "why": "Variation between runs comes from the model as well as the cases, so some spread is expected."
+      },
+      {
+        "id": "d",
+        "text": "The new prompt is not clearly worse, but it needs repeated runs before the team can rely on that",
+        "why": "Correct. One score near the old prompt's range is weak evidence either way; repeats show whether it holds."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "The spread of the unchanged prompt is the yardstick for reading a single new score. 46 is encouraging and not yet evidence. Declaring a win is tempting because it beats all three, but one sample says little about the average.",
+    "cue": "the unchanged prompt has scored 42, 45 and 43",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

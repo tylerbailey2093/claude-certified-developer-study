@@ -507,7 +507,7 @@
       {
         "id": "d",
         "text": "Temperature 0 makes generation fully deterministic, so repeated calls always return identical text",
-        "why": "The API reference states that even at temperature 0.0 results will not be fully deterministic."
+        "why": "Even at temperature 0, identical output is not guaranteed."
       },
       {
         "id": "e",
@@ -519,11 +519,13 @@
       "a",
       "b"
     ],
-    "explanation": "Sampling parameters act on the probability distribution for each next token: temperature sharpens or flattens it, top_p keeps a nucleus by cumulative probability, and top_k keeps the k most likely tokens. None of them changes what the model reads or makes output reproducible. The temperature-0 statement is the familiar trap, contradicted directly by the API reference.",
+    "explanation": "Sampling parameters act on the probability distribution for each next token: temperature sharpens or flattens it, top_p keeps a nucleus by cumulative probability, and top_k keeps the k most likely tokens. None of them changes what the model reads or makes output reproducible. The temperature-0 statement is the familiar trap. Newer models and API versions reject these parameters altogether.",
     "cue": "what the parameters actually do to the token distribution",
     "pattern": "scope-boundary",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Messages API reference",
@@ -1302,6 +1304,114 @@
     ],
     "verified": "2026-10-06",
     "author": "agent:q-llm-models",
+    "status": "active"
+  },
+  {
+    "id": "llm-fundamentals-v11-01",
+    "objective": "llm-fundamentals",
+    "domain": 5,
+    "subskills": [
+      "llm.effort"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An app runs two steps at high effort: it routes each ticket, then drafts a legal reply. Routing gets 392 of 400 cases right at low effort and 393 at high. Draft approval is 71% at low and 88% at high. Routing misses its two-second target, and 85% of its output tokens are thinking. What should change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run both steps at medium effort as a balance between speed and quality",
+        "why": "A shared middle setting gives up drafting quality to fix a step that can go lower still."
+      },
+      {
+        "id": "b",
+        "text": "Keep both at high effort and lower max_tokens on the routing step",
+        "why": "A tight cap can end the response during thinking, leaving no route at all."
+      },
+      {
+        "id": "c",
+        "text": "Run routing at low effort and keep drafting at high effort",
+        "why": "Correct. The routing gap is one case in 400, while drafting clearly gains, so each step gets the setting its data supports."
+      },
+      {
+        "id": "d",
+        "text": "Keep routing at high effort, since its accuracy is measurably higher there",
+        "why": "A gap of one case in 400 is within normal variation, and high effort misses the target."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "Read each step's evidence separately. For routing, the difference is a single case, so thinking buys nothing but delay. For drafting, it buys a lot. One shared setting is tempting for simplicity and wrong for both.",
+    "cue": "Routing gets 392 of 400 cases right at low effort and 393 at high",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Effort",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "llm-fundamentals-v11-02",
+    "objective": "llm-fundamentals",
+    "domain": 5,
+    "subskills": [
+      "llm.effort"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "After a team raises the effort level on an analysis endpoint, about a fifth of its answers end mid-sentence and some contain no text at all. In those responses the stop_reason is max_tokens, and most of the output tokens are thinking. The max_tokens value was chosen when the endpoint ran at low effort. Which change fixes the cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Send the request again when a reply is cut off, because the length of thinking varies between runs",
+        "why": "Some retries would fit by luck, but the budget would still be too small for the new effort level."
+      },
+      {
+        "id": "b",
+        "text": "Ask for shorter answers in the prompt so that each reply fits in the tokens that remain",
+        "why": "Some replies contain no text at all, so the budget is used up before the answer begins."
+      },
+      {
+        "id": "c",
+        "text": "Raise max_tokens so that the limit leaves room for both the thinking and the answer",
+        "why": "Correct. The limit covers thinking and response text together, so more thinking left too little room for the reply."
+      },
+      {
+        "id": "d",
+        "text": "Enable streaming so that the full answer is delivered before the limit on the response is applied",
+        "why": "Streaming changes how tokens are delivered, not how many are allowed."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "The stop reason names the limit, and the token split shows what used it. Thinking counts toward max_tokens, so raising effort without raising the cap squeezes the answer. Asking for brevity trims the part that was already being crowded out.",
+    "cue": "stop_reason is max_tokens",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Effort",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+      },
+      {
+        "label": "Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
     "status": "active"
   }
 ]

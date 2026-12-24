@@ -88,6 +88,20 @@ export function isExamEligible(q: Question): boolean {
   return isDrawable(q) && !q.postGuide;
 }
 
+/** Kept out of practice until it has been met in a full mock, so a mock tests new material. */
+export const RESERVE = 'mock-reserve';
+/** Useful drill, but thinner than the official samples or outside the December 7 guide. */
+export const PRACTICE_ONLY = 'practice-only';
+
+export function isReserved(q: Question): boolean {
+  return q.tags.includes(RESERVE);
+}
+
+/** December 7 mocks draw reviewed items only: no unrepaired legacy items, no practice-only items. */
+export function isExamEligibleV11(q: Question): boolean {
+  return isExamEligible(q) && q.status === 'active' && !q.tags.includes(PRACTICE_ONLY);
+}
+
 export function isCorrect(q: Question, chosen: string[]): boolean {
   if (chosen.length !== q.answer.length) return false;
   const want = new Set(q.answer);

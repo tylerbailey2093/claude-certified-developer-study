@@ -7,8 +7,8 @@
 // of mocks instead of always or never. Within an objective, unseen items are
 // preferred and harder items are slightly over-weighted, because candidates
 // report the live exam is harder than practice material.
-import { DOMAINS, MOCK_COMPOSITION, MOCK_COMPOSITION_V11, objectiveWeight, type GuideVersion } from '../blueprint';
-import { isExamEligible, isDrawable, type Question } from './schema';
+import { DOMAINS, MOCK_COMPOSITION, MOCK_COMPOSITION_V11, V11_SKILLS, objectiveWeight, type GuideVersion } from '../blueprint';
+import { isExamEligible, isExamEligibleV11, isDrawable, isReserved, type Question } from './schema';
 import { shuffle, type Rng } from './shuffle';
 
 const DIFFICULTY_WEIGHT: Record<number, number> = { 1: 0.7, 2: 1, 3: 1.3 };
@@ -21,6 +21,25 @@ export type DrawOptions = {
   /** Guide version whose weights drive exam-weighted practice. */
   version?: GuideVersion;
 };
+
+// How strongly unseen items are preferred over seen ones. High on purpose: a
+// repeat should appear only when an area has no unseen items left.
+const UNSEEN_BOOST = 1000;
+
+/**
+ * Topic mix inside a domain for December 7 mocks. The guide publishes no
+ * per-skill weights, so every skill in a domain counts equally and splits its
+ * share across the lessons in that domain that teach it. A lesson no skill
+ * maps to keeps a small share.
+ */
+export function v11TopicWeights(domain: number, ids: string[]): number[] {
+  const w = new Map(ids.map((id) => [id, 0.15]));
+  for (const s of V11_SKILLS.filter((x) => x.domain === domain)) {
+    const here = s.maps_to.filter((id) => w.has(id));
+    for (const id of here) w.set(id, w.get(id)! + 1 / here.length);
+  }
+  return ids.map((id) => w.get(id)!);
+}
 
 /** Weighted sample without replacement (Efraimidis-Spirakis A-Res). */
 function weightedPick<T>(items: T[], k: number, weight: (t: T) => number, rng: Rng): T[] {
@@ -62,12 +81,15 @@ export type { GuideVersion };
 
 export function drawExam(bank: Question[], opts: DrawOptions, total = 53, version: GuideVersion = 'v1.0'): Question[] {
   const { rng, seen = new Set() } = opts;
-  const eligible = bank.filter(isExamEligible);
+  const fullV11 = version === 'v1.1' && total >= 70;
+  // Full December 7 mocks draw reviewed items and may spend the reserve. Short
+  // mocks and the old format leave the reserve alone and use the wider bank.
+  const eligible = fullV11 ? bank.filter(isExamEligibleV11) : bank.filter((q) => isExamEligible(q) && (!isReserved(q) || seen.has(q.id)));
   const multiCap = Math.round(total * MULTI_CAP_SHARE);
   let multiCount = 0;
   const picked: Question[] = [];
 
-  const weightOf = (q: Question) => DIFFICULTY_WEIGHT[q.difficulty] * (seen.has(q.id) ? 1 : 2.5);
+  const weightOf = (q: Question) => DIFFICULTY_WEIGHT[q.difficulty] * (seen.has(q.id) ? 1 : UNSEEN_BOOST);
 
   // Full exam: the blueprint's fixed composition. Shorter mocks: split the
   // total across domains with the same remainder-preserving allocation, so the
@@ -84,7 +106,20 @@ export function drawExam(bank: Question[], opts: DrawOptions, total = 53, versio
     if (!need) continue;
     const objs = d.objectives;
     const pools = objs.map((o) => eligible.filter((q) => q.objective === o.id));
-    let alloc = allocate(need, objs.map((o) => o.weight), rng);
+    const weights = version === 'v1.1' ? v11TopicWeights(d.n, objs.map((o) => o.id)) : objs.map((o) => o.weight);
+    let alloc = allocate(need, weights, rng);
+    // A topic with too few unseen items passes its extra slots to topics that
+    // still have some, before anything is repeated.
+    const unseen = pools.map((p) => p.filter((q) => !seen.has(q.id)).length);
+    for (let i = 0; i < alloc.length; i++) {
+      while (alloc[i] > unseen[i]) {
+        const spare = alloc.map((a, j) => j).filter((j) => alloc[j] < unseen[j]);
+        if (!spare.length) break;
+        const j = weightedPick(spare, 1, (c) => weights[c], rng)[0];
+        alloc[i]--;
+        alloc[j]++;
+      }
+    }
 
     // Move slots from objectives whose pool is too small to ones with spare items.
     let overflow = 0;
@@ -100,7 +135,7 @@ export function drawExam(bank: Question[], opts: DrawOptions, total = 53, versio
       const spare = alloc.map((a, i) => pools[i].length - a);
       const candidates = spare.map((s, i) => (s > 0 ? i : -1)).filter((i) => i >= 0);
       if (!candidates.length) break;
-      const i = weightedPick(candidates, 1, (c) => objs[c].weight, rng)[0];
+      const i = weightedPick(candidates, 1, (c) => weights[c], rng)[0];
       alloc[i]++;
       overflow--;
     }
@@ -109,17 +144,22 @@ export function drawExam(bank: Question[], opts: DrawOptions, total = 53, versio
       if (!alloc[i]) return;
       const order = weightedPick(pool, pool.length, weightOf, rng);
       const chosen: Question[] = [];
-      // First pass honours the multi-response cap; second pass fills any gap.
-      for (const q of order) {
-        if (chosen.length >= alloc[i]) break;
-        if (q.type === 'multi' && multiCount >= multiCap) continue;
-        chosen.push(q);
-        if (q.type === 'multi') multiCount++;
-      }
-      for (const q of order) {
-        if (chosen.length >= alloc[i]) break;
-        if (!chosen.includes(q)) chosen.push(q);
-      }
+      // Unseen items first, honouring the multi-response cap where possible;
+      // seen items only when nothing unseen is left.
+      const isNew = (q: Question) => !seen.has(q.id);
+      const passes: { from: Question[]; cap: boolean }[] = [
+        { from: order.filter(isNew), cap: true },
+        { from: order.filter(isNew), cap: false },
+        { from: order.filter((q) => !isNew(q)), cap: true },
+        { from: order, cap: false },
+      ];
+      for (const { from, cap } of passes)
+        for (const q of from) {
+          if (chosen.length >= alloc[i]) break;
+          if (chosen.includes(q) || (cap && q.type === 'multi' && multiCount >= multiCap)) continue;
+          chosen.push(q);
+          if (q.type === 'multi') multiCount++;
+        }
       picked.push(...chosen);
     });
   }
@@ -140,6 +180,7 @@ export function filterBank(bank: Question[], f: PracticeFilter, seen: Set<string
   return bank.filter(
     (q) =>
       isDrawable(q) &&
+      (!isReserved(q) || seen.has(q.id)) &&
       (!f.domains?.length || f.domains.includes(q.domain)) &&
       (!f.objectives?.length || f.objectives.includes(q.objective)) &&
       (!f.subskills?.length || q.subskills.some((s) => f.subskills!.includes(s))) &&
@@ -153,7 +194,7 @@ export function filterBank(bank: Question[], f: PracticeFilter, seen: Set<string
 /** Exam-weighted practice set: objectives drawn in proportion to blueprint weight. */
 export function drawWeighted(bank: Question[], n: number, opts: DrawOptions): Question[] {
   const { rng, seen = new Set() } = opts;
-  const pool = bank.filter(isDrawable);
+  const pool = bank.filter((q) => isDrawable(q) && (!isReserved(q) || seen.has(q.id)));
   const version = opts.version ?? 'v1.0';
   const objWeight = new Map(DOMAINS.flatMap((d) => d.objectives.map((o) => [o.id, objectiveWeight(o.id, version)] as const)));
   const counts = new Map<string, number>();

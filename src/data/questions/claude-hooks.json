@@ -82,5 +82,62 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "claude-hooks-v11-01",
+    "objective": "claude-hooks",
+    "domain": 7,
+    "subskills": [
+      "hk.guardrails",
+      "hk.destructive"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A PreToolUse hook blocks commands that drop database tables. It works on laptops, but in CI a drop command ran. The CI log for the hook shows: jq: command not found, exit status 127. The script parses its input with jq and exits 2 when it finds a match. What best explains the failure and prevents it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The hook ran after the command, so register the same script on PostToolUse to catch the drop earlier",
+        "why": "PreToolUse already runs before the command; PostToolUse runs once the table is gone."
+      },
+      {
+        "id": "b",
+        "text": "The exit status was too high to be read, so change the script to exit 1 whenever a drop is found",
+        "why": "Exit 1 is also a non-blocking error, so this would break the laptops as well."
+      },
+      {
+        "id": "c",
+        "text": "Hooks do not run in headless mode, so move the check into the CI pipeline's own configuration",
+        "why": "The log shows that the hook did run and then crashed, so the mode is not the cause."
+      },
+      {
+        "id": "d",
+        "text": "The crash counted as a non-blocking error, so make the script exit 2 on any failure and add a deny rule",
+        "why": "Correct. By default, exit codes other than 2 let the call proceed; failing closed plus an independent rule covers both a crash and a missed match."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "The hook never reached its check. A crashed hook fails open by default, which turns a missing dependency into a missing guardrail. Installing jq fixes one case; exiting 2 on any error, or setting the hook's onFailure to block, handles the next one, and a deny rule backs it up.",
+    "cue": "jq: command not found, exit status 127",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Hooks reference",
+        "url": "https://code.claude.com/docs/en/hooks"
+      },
+      {
+        "label": "Configure permissions",
+        "url": "https://code.claude.com/docs/en/permissions"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

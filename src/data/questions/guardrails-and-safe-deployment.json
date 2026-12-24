@@ -124,5 +124,111 @@
     "sources": [],
     "author": "v1-new",
     "status": "needs-rationale"
+  },
+  {
+    "id": "guardrails-and-safe-deployment-v11-01",
+    "objective": "guardrails-and-safe-deployment",
+    "domain": 7,
+    "subskills": [
+      "gr.least-privilege",
+      "gr.layering"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A team's shared Claude Code settings are meant to let Claude list storage buckets while blocking every other AWS command. In the file, deny lists Bash(aws *) and allow lists Bash(aws s3 ls *). Claude is refused when it tries to list a bucket. A developer proposes making the allow rule more specific. What is the right assessment?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It will help if the allow rule moves to a developer's local settings, which override shared settings",
+        "why": "A matching deny still blocks the call; an allow in another settings file does not cancel it."
+      },
+      {
+        "id": "b",
+        "text": "It will not help, and the team should use bypass mode with a CLAUDE.md note that forbids other AWS commands",
+        "why": "This swaps an enforced block for a request to the model and opens every other command."
+      },
+      {
+        "id": "c",
+        "text": "It will help once the allow rule names the exact bucket, because the most specific rule wins",
+        "why": "Specific-beats-general is how some systems work, but these rules are ordered by type and not by specificity."
+      },
+      {
+        "id": "d",
+        "text": "It will not help: deny is checked before allow, so the broad deny has to be narrowed",
+        "why": "Correct. Rules run deny, then ask, then allow, and the first match decides; specificity does not change that order."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Evaluation order decides the outcome: deny, ask, allow. An exception cannot be carved out of a deny with an allow, so the deny itself must exclude what should pass. The 'most specific rule wins' instinct comes from other tools.",
+    "cue": "deny lists Bash(aws *) and allow lists Bash(aws s3 ls *)",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Configure permissions",
+        "url": "https://code.claude.com/docs/en/permissions"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "guardrails-and-safe-deployment-v11-02",
+    "objective": "guardrails-and-safe-deployment",
+    "domain": 7,
+    "subskills": [
+      "gr.privacy",
+      "gr.layering"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "Claude summarizes chat transcripts, and each summary goes to an outside analytics vendor; the contract forbids sending any card number. The prompt says to omit them, yet 3 of 5,000 summaries contained one. All three were typed with spaces between digits. Analysts do not need numbers of any kind. Which control best meets the contract?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Have a second model check each summary for card numbers and release only the ones that it clears",
+        "why": "A second model lowers the rate but can miss cases as the first one did, which a contract ban does not allow."
+      },
+      {
+        "id": "b",
+        "text": "Mask every digit sequence in code, ignoring spaces and dashes, before a summary leaves the system",
+        "why": "Correct. It runs on each record outside the model, covers the observed format, and costs the analysts nothing they use."
+      },
+      {
+        "id": "c",
+        "text": "Remove card numbers from transcripts with a prompt-based cleaning step before Claude summarizes them",
+        "why": "Cleaning the input is a good idea, but this version also depends on a model doing it every time."
+      },
+      {
+        "id": "d",
+        "text": "Match standard 16-digit card numbers in code and block any summary that contains one before it is sent",
+        "why": "Right place, but too narrow a rule: the three leaked numbers had spaces and would pass an unspaced match."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "Two steps are needed: enforce in code at the boundary, then check that the rule fits the evidence. The strict 16-digit match is tempting because it is deterministic, yet it misses the format that leaked. Since no digits are needed, the wider mask is safe.",
+    "cue": "the contract forbids sending any card number",
+    "pattern": "must-means-deterministic",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Mitigate jailbreaks and prompt injections",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
   }
 ]

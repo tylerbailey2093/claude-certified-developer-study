@@ -432,7 +432,7 @@
     ],
     "type": "single",
     "select": 1,
-    "stem": "A claims app sends damage photos to Claude as image blocks with a url source pointing at signed links in object storage. The code works against the Claude API, but after the team moves inference to Google Cloud Vertex AI for billing reasons, every image request fails validation. Which change fixes it?",
+    "stem": "A claims app sends damage photos to Claude as image blocks with a url source pointing at signed links in object storage. The code works against the Claude API, but after the team moves inference to Claude on Google Cloud (the Google-managed offering, Vertex AI) for billing reasons, every image request fails validation. Which change fixes it?",
     "options": [
       {
         "id": "a",
@@ -458,8 +458,8 @@
     "answer": [
       "a"
     ],
-    "explanation": "The cue is the move to Vertex AI with url sources. Partner platforms lag the first-party feature set: on Vertex and Bedrock, images and PDFs go in as base64, and neither URL nor Files API sources are available. The Files API is the tempting fix because it is the first-party answer to repeated images.",
-    "cue": "moves inference to Google Cloud Vertex AI",
+    "explanation": "The cue is the move to Vertex AI with url sources. Partner platforms lag the first-party feature set: on Google's Vertex AI and Amazon Bedrock, images and PDFs go in as base64, and neither URL nor Files API sources are available. The Files API is the tempting fix because it is the first-party answer to repeated images.",
+    "cue": "the Google-managed offering, Vertex AI",
     "pattern": "buried-constraint",
     "difficulty": 3,
     "tags": [],
@@ -591,12 +591,12 @@
     ],
     "type": "single",
     "select": 1,
-    "stem": "A Go service rebuilds long agent conversations for each request, re-encoding every earlier tool_use block's input from a map, and keeps a cache breakpoint on the latest message. The conversation content is unchanged between turns, yet cache_read_input_tokens stays near zero and cache writes appear on every call. What is the most likely cause?",
+    "stem": "A service written in a language whose maps have no fixed key order rebuilds long agent conversations for each request, re-encoding every earlier tool_use block's input from a map, and keeps a cache breakpoint on the latest message. The conversation content is unchanged between turns, yet cache_read_input_tokens stays near zero and cache writes appear on every call. What is the most likely cause?",
     "options": [
       {
         "id": "a",
-        "text": "Map key order is randomized during JSON encoding, so the replayed prefix bytes differ on each request",
-        "why": "Correct. Cache hits need byte-identical prefixes, and languages such as Go and Swift can randomize key order when encoding."
+        "text": "Keys are encoded in a different order each time, so the replayed prefix bytes differ between requests",
+        "why": "Correct. Cache hits need byte-identical prefixes, and an encoder that does not sort keys can change the bytes while the meaning stays the same."
       },
       {
         "id": "b",
@@ -1411,7 +1411,9 @@
     "cue": "created six weeks ago",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Batch processing",
@@ -1586,6 +1588,114 @@
     ],
     "verified": "2026-10-06",
     "author": "agent:q-api",
+    "status": "active"
+  },
+  {
+    "id": "claude-api-mechanics-v11-01",
+    "objective": "claude-api-mechanics",
+    "domain": 2,
+    "subskills": [
+      "api.streaming"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A support app streams replies and saves each one when the connection closes. During busy hours some saved replies stop partway, although the HTTP status is 200 and no exception is raised. The raw log for one of them shows several text deltas, then an event of type error with overloaded_error, and no message_stop. What should the app do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise max_tokens, because replies that stop partway have reached the output limit",
+        "why": "A reply that hits the limit ends normally with a stop reason; this one ended with an error event."
+      },
+      {
+        "id": "b",
+        "text": "Save the reply when the last content_block_delta arrives rather than when the connection closes",
+        "why": "This saves the same partial text, only sooner, and still treats it as finished."
+      },
+      {
+        "id": "c",
+        "text": "Check the HTTP status before saving, and retry only the requests that return 529",
+        "why": "The status was sent before the overload happened, so these requests would never be retried."
+      },
+      {
+        "id": "d",
+        "text": "Handle error events in the stream: mark the reply incomplete and retry it with backoff",
+        "why": "Correct. Once streaming has begun, the status is already 200, so an overload arrives as an event the app has to act on."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "A 200 means the stream started, not that it finished. Errors after that point arrive as events, so completeness has to be read from the stream itself. Watching for 529 is correct for requests that are not streamed.",
+    "cue": "the HTTP status is 200",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Streaming messages",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
+    "status": "active"
+  },
+  {
+    "id": "claude-api-mechanics-v11-02",
+    "objective": "claude-api-mechanics",
+    "domain": 2,
+    "subskills": [
+      "api.data-access"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A document product uploads each customer's contracts through the Files API and stores the returned file_id values in its own database. After a bug mixed up two database rows, one customer's contract appeared in another customer's answer. The team wants isolation that still holds if its own code picks the wrong id. What should it change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Check in the application that each file_id belongs to the customer before a request is sent",
+        "why": "Worth doing, but it is the same code layer that failed, and the requirement is to survive its mistakes."
+      },
+      {
+        "id": "b",
+        "text": "Give each customer a separate workspace, with keys scoped to it, for uploads and requests",
+        "why": "Correct. Files belong to a workspace, so an id from another customer's workspace cannot be used with this customer's key."
+      },
+      {
+        "id": "c",
+        "text": "Add the customer's name to each file at upload, and tell Claude to use only that customer's files",
+        "why": "Claude would still receive the wrong file; a name and an instruction do not control access."
+      },
+      {
+        "id": "d",
+        "text": "Send contracts as base64 in each request so that no file is kept between customers",
+        "why": "This removes stored ids, but the same mix-up could load the wrong contract from the database and send it."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "'Still holds if its own code picks the wrong id' asks for a boundary outside the application. Files are shared across a workspace, so the workspace is that boundary. An application check is tempting and useful, but it repeats the layer that failed.",
+    "cue": "one customer's contract appeared in another customer's answer",
+    "pattern": "buried-constraint",
+    "difficulty": 3,
+    "tags": [
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Files API",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+      },
+      {
+        "label": "Workspaces",
+        "url": "https://platform.claude.com/docs/en/manage-claude/workspaces"
+      }
+    ],
+    "verified": "2026-12-24",
+    "author": "v11-review",
     "status": "active"
   }
 ]

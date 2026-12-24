@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test('exam: answers and flags survive reload; timeout grades the real answers', async ({ page }) => {
   await page.clock.install();
-  await page.goto('exam/?seed=12345');
+  // seed chosen so the first three items take one answer (a half-answered pick-two counts as unanswered)
+  await page.goto('exam/?seed=12347');
   await page.getByRole('button', { name: /Start/ }).first().click();
   await expect(page.getByText('Item 1 of 70')).toBeVisible();
 

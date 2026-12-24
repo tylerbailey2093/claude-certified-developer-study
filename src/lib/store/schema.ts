@@ -51,6 +51,8 @@ export type StoreShape = {
   'exam:history': ExamRecord[];
   /** Lessons marked complete: objective id -> timestamp. */
   lessons: Record<string, number>;
+  /** Hands-on exercises completed: exercise id -> timestamp. */
+  handson: Record<string, number>;
 };
 
 export const KEYS: (keyof StoreShape)[] = [
@@ -64,6 +66,7 @@ export const KEYS: (keyof StoreShape)[] = [
   'exam:active',
   'exam:history',
   'lessons',
+  'handson',
 ];
 
 export const DEFAULTS: StoreShape = {
@@ -77,4 +80,5 @@ export const DEFAULTS: StoreShape = {
   'exam:active': null,
   'exam:history': [],
   lessons: {},
+  handson: {},
 };
