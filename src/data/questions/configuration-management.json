@@ -983,5 +983,63 @@
     "verified": "2026-10-06",
     "author": "agent:q-config-cc",
     "status": "active"
+  },
+  {
+    "id": "configuration-management-long-01",
+    "objective": "configuration-management",
+    "domain": 2,
+    "subskills": [
+      "cfg.model-pinning",
+      "cfg.prompt-versioning"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An insurance team stores its prompt in the repository and sets the model through an environment variable on each server. A prompt change passes the evaluation gate in staging at 96% and is released. In production, 9% of quotes now lack a required disclaimer. The prompt file has the same hash in both places, and all other settings match. When an engineer compares logged responses, staging and production report different model IDs. Nobody recorded when the production variable was last changed. Which change best prevents this from happening again?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set both servers' variables to the same model now, and document the current value in the team's runbook",
+        "why": "This repairs today's mismatch, but the value can still be changed on one server without a test or a record."
+      },
+      {
+        "id": "b",
+        "text": "Move the disclaimer rule to the top of the system prompt, so that either of the two models follows it reliably",
+        "why": "It may help with this symptom, but production could go on running a model that the gate never tested."
+      },
+      {
+        "id": "c",
+        "text": "Add a second evaluation run in production after each release, and page the team if the pass rate falls below 95%",
+        "why": "This would notice the problem sooner, but the untested combination would already be serving customers."
+      },
+      {
+        "id": "d",
+        "text": "Keep the model ID, prompt and tool definitions in one versioned release that is tested and promoted as a unit",
+        "why": "Correct. The gate then approves the same combination that production runs, and history shows who changed what and when."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "The gate tested one combination and production ran another. Model, prompt and tools shape behavior together, so they need to move together. Matching the two variables is the right repair for today and not a way to prevent the next mismatch.",
+    "cue": "staging and production report different model IDs",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Models overview",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+      },
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

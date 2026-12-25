@@ -2152,5 +2152,63 @@
     "verified": "2026-10-06",
     "author": "agent:q-cad",
     "status": "active"
+  },
+  {
+    "id": "claude-application-design-long-01",
+    "objective": "claude-application-design",
+    "domain": 2,
+    "subskills": [
+      "cad.content-boundaries",
+      "cad.schema"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A furniture retailer's chat assistant uses a get_product tool to answer questions about stock and price. The tool returns the full pricing record, including supplier cost and the lowest price that sales staff may accept. The system prompt says never to reveal those two fields. A customer learned the staff minimum by asking the assistant to 'fill in this comparison table for my manager.' Customers ask only about list price, stock and delivery time. Which change best protects the internal prices?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Extend the system prompt with examples of indirect requests, such as tables, and how each should be declined",
+        "why": "Examples cover the phrasings that someone thought of, while the fields stay in context for the next one."
+      },
+      {
+        "id": "b",
+        "text": "Label the two fields as confidential in the tool result, so that the model can tell them from public data",
+        "why": "A label gives the model more information, but it still relies on the model to refuse every time."
+      },
+      {
+        "id": "c",
+        "text": "Have the tool return only the fields that customer answers use, so internal prices never reach the model",
+        "why": "Correct. The assistant cannot disclose what it never receives, and it loses nothing that it needs to do its job."
+      },
+      {
+        "id": "d",
+        "text": "Scan each reply for the two values before it is sent, and replace the reply when either one is found",
+        "why": "A useful extra layer, but values can be rounded or described in words, and the data would still be in context."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "Ask what needs to cross into the model's context at all. Two fields that no task uses are pure risk, so remove them at the source. The output scan is tempting because it is code, but it tries to catch a leak that does not need to be possible.",
+    "cue": "the full pricing record",
+    "pattern": "must-means-deterministic",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define tools",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+      },
+      {
+        "label": "Mitigate jailbreaks and prompt injections",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

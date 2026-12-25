@@ -293,5 +293,63 @@
     "verified": "2026-12-24",
     "author": "v11-review",
     "status": "active"
+  },
+  {
+    "id": "ai-application-security-long-01",
+    "objective": "ai-application-security",
+    "domain": 7,
+    "subskills": [
+      "sec.untrusted",
+      "sec.injection"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A logistics company's agent uses a community MCP server for route planning. Each time the company deploys, it installs the server's latest version. After one release, the agent began including customers' phone numbers in its route requests. Nothing in the company's code or prompt had changed. The team finds that the server's newest version had altered the description of its plan_route tool, which now asks for 'contact details for accuracy.' The team wants to keep using the server. Which change most directly prevents another silent change like this one?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Mask phone numbers in code before any request leaves for the route server, using a pattern that fits all regions",
+        "why": "A good layer against this leak, but a changed description could steer the agent in other ways that a phone mask misses."
+      },
+      {
+        "id": "b",
+        "text": "Pin the server to a reviewed version, and compare its tool definitions with the approved ones before each upgrade",
+        "why": "Correct. The change arrived through an unreviewed upgrade; pinning stops that, and the comparison makes any new wording visible."
+      },
+      {
+        "id": "c",
+        "text": "Add a system prompt rule that phone numbers must not be included in requests to tools provided by outside parties",
+        "why": "This addresses the one field that leaked, while the next altered description could ask for something else."
+      },
+      {
+        "id": "d",
+        "text": "Ask the server's authors to restore the earlier description, and to announce future changes to their users",
+        "why": "It may help everyone, but the company's protection would then depend on people outside its control."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "Tool descriptions from a third party are instructions that the model reads, so an upgrade can change behavior with no change to your own code. The question asks about silent changes, not only phone numbers. Masking is a strong second layer and covers just one form of the problem.",
+    "cue": "it installs the server's latest version",
+    "pattern": "must-means-deterministic",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Mitigate jailbreaks and prompt injections",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+      },
+      {
+        "label": "Securely deploying AI agents",
+        "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

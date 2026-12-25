@@ -440,5 +440,63 @@
     "verified": "2026-12-24",
     "author": "v11-review",
     "status": "active"
+  },
+  {
+    "id": "output-handling-long-01",
+    "objective": "output-handling",
+    "domain": 6,
+    "subskills": [
+      "out.skepticism",
+      "out.validation"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An assistant answers staff questions from a library of company policies. Each request includes five retrieved passages, and answers cite the passage they came from. Staff complain that answers about parental leave are sometimes wrong. The logs show that the citations are accurate: each quoted sentence does appear in the cited passage. For these questions, though, the five passages often include both the 2024 policy and the 2026 policy, which replaced it, and the text of the passages does not say which one is current. What is the best fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise the number of passages from five to fifteen, so that the current policy is more likely to be included",
+        "why": "The current policy is often there already; more passages would bring in more outdated ones beside it."
+      },
+      {
+        "id": "b",
+        "text": "Exclude replaced policies from retrieval, and include each passage's effective date in the request",
+        "why": "Correct. The answers are faithful to their sources; the fault is that an outdated source is offered as an equal."
+      },
+      {
+        "id": "c",
+        "text": "Require two citations for each answer, so that a claim is made only when more than one passage supports it",
+        "why": "Two passages from the replaced policy could support the same outdated claim, so agreement proves little."
+      },
+      {
+        "id": "d",
+        "text": "Tell Claude to check each quoted sentence against its passage again before it writes the final answer",
+        "why": "The logs show that the quotes already match, so another check confirms the part that works."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "A correct citation shows where a claim came from, not whether the source still applies. Freshness has to be handled before generation, by filtering and by giving dates. Asking for more checking is tempting because the answers are wrong, but the checking is not what failed.",
+    "cue": "the 2024 policy and the 2026 policy",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Reduce hallucinations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+      },
+      {
+        "label": "Citations",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

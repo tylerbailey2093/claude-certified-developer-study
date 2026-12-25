@@ -748,5 +748,63 @@
     "verified": "2026-10-07",
     "author": "agent:q-requirements-lifecycle",
     "status": "active"
+  },
+  {
+    "id": "systems-life-cycle-long-01",
+    "objective": "systems-life-cycle",
+    "domain": 2,
+    "subskills": [
+      "slc.operate-maintain",
+      "slc.develop-implement"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A company runs a pinned Claude model in three services: a public chatbot, an internal search tool, and a nightly report. Anthropic announces that the model retires in 60 days. The chatbot has a regression suite, the search tool has a handful of example queries, and the report has no tests, although finance relies on its figures. The platform lead wants a plan that avoids an outage on the retirement date and avoids surprises in any service. Which plan fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move all three services this week, so that nearly the full 60 days remain for fixing any problems that users report",
+        "why": "Early is good, but two services would change with little or no way to tell whether their results got worse."
+      },
+      {
+        "id": "b",
+        "text": "Build tests for the search tool and report, try the new model on all three services, then move them one at a time",
+        "why": "Correct. It uses the notice period to close the test gaps first, and the old model is still there to roll back to during each move."
+      },
+      {
+        "id": "c",
+        "text": "Move the chatbot now, since it has a suite, and move the other two on the retirement date to limit the work",
+        "why": "The two untested services would change on the last day, when going back to the old model is no longer possible."
+      },
+      {
+        "id": "d",
+        "text": "Keep the current model until it retires, and send any request that then fails to the recommended replacement",
+        "why": "The new model would go live in every service without any evaluation, and only after requests had started to fail."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "The scarce thing is evidence, not time: two services cannot show whether the new model is acceptable. Spend the notice period on tests, then migrate while rollback still works. Moving everything at once feels safe because it is early, but it finds problems through users.",
+    "cue": "retires in 60 days",
+    "pattern": "sequence",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      },
+      {
+        "label": "Models overview",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

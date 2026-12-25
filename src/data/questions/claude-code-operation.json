@@ -944,5 +944,59 @@
     "verified": "2026-12-24",
     "author": "v11-review",
     "status": "active"
+  },
+  {
+    "id": "claude-code-operation-long-01",
+    "objective": "claude-code-operation",
+    "domain": 3,
+    "subskills": [
+      "cc.skills",
+      "cc.headless"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A release manager wrote a Claude Code skill that checks a release against 12 rules. She runs it on her laptop before each release and it works well. The team then adds a CI job that runs claude -p and asks for the same check on a fresh checkout. The job finishes without errors, but its report covers only general advice and mentions none of the 12 rules. The CI runner uses the same Claude Code version and has read access to the repository. On her laptop the skill works in every project, but no teammate has it. Which change fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move the skill into the repository's .claude/skills directory and commit it, so that CI and teammates load it",
+        "why": "Correct. A skill in a home directory exists only on that machine, while one in the repository comes with every checkout."
+      },
+      {
+        "id": "b",
+        "text": "Rewrite the skill's description so that Claude can tell that it applies to requests made by a CI job",
+        "why": "A clearer description helps Claude choose among the skills it has, and the runner does not have this one."
+      },
+      {
+        "id": "c",
+        "text": "Copy the 12 rules into the CI job's prompt, so that the check does not depend on a skill being available",
+        "why": "The job would work, but the rules would then live in two places and drift apart as she updates her copy."
+      },
+      {
+        "id": "d",
+        "text": "Run the CI job in a permission mode that skips approval prompts, so that the skill is allowed to load",
+        "why": "Permissions were not the obstacle; there was no skill on the runner to load."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "The job ran cleanly and gave generic advice, which is how a missing skill looks: there is no error. Where a skill is saved decides who gets it. Pasting the rules into the job is tempting because it is quick, but it creates a second copy to maintain.",
+    "cue": "works in every project, but no teammate has it",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Agent Skills overview",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]
