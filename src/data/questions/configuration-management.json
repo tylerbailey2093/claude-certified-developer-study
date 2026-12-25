@@ -703,7 +703,9 @@
     "cue": "without anyone committing a change",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Model IDs and versioning",

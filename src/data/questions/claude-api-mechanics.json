@@ -148,7 +148,9 @@
     "cue": "one of the three lookups times out",
     "pattern": "sequence",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Parallel tool use",
@@ -691,7 +693,7 @@
     ],
     "type": "multi",
     "select": 2,
-    "stem": "An internal HR assistant puts cache_control on its 300-token system prompt, and requests that share it arrive every 20 to 40 minutes. Both cache_creation_input_tokens and cache_read_input_tokens are 0 on every response, and no error is returned. Which two statements correctly explain the zeros or the next problem the team will hit? Select two.",
+    "stem": "An internal HR assistant puts cache_control on its 300-token system prompt, and requests that share it arrive every 20 to 40 minutes. Both cache_creation_input_tokens and cache_read_input_tokens are 0 on every response, and no error is returned. Which two statements about this setup are accurate? Select two.",
     "options": [
       {
         "id": "a",
@@ -777,7 +779,9 @@
     "cue": "each turn appends about 30 interleaved text, tool_use and tool_result blocks",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Prompt caching",

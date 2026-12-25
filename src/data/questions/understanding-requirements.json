@@ -512,7 +512,9 @@
     "cue": "must never invent one",
     "pattern": "wrong-place-mechanism",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Structured outputs",
@@ -629,7 +631,9 @@
     "cue": "any credit above $200 requires a supervisor's approval before it is applied",
     "pattern": "must-means-deterministic",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Building effective agents",

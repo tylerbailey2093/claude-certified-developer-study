@@ -93,7 +93,9 @@
     "cue": "leaves the SDK client at its default settings",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Python SDK",
@@ -267,7 +269,9 @@
     "cue": "sending the whole document back with PUT",
     "pattern": "diagnosis",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "MDN: If-Match (mdn/content source)",
@@ -321,7 +325,9 @@
     "cue": "keep closing and deleting tickets while the job runs",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "List Message Batches (cursor pagination)",
@@ -544,7 +550,9 @@
     "cue": "switched to 64-bit snowflake IDs",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "MDN: Number.MAX_SAFE_INTEGER (mdn/content source)",
@@ -763,7 +771,9 @@
     "cue": "must be built from all labels or none",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Python asyncio tasks docs (CPython source)",
@@ -813,7 +823,9 @@
     "cue": "schedules a new task the moment each message arrives",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Python asyncio queues docs (CPython source)",
@@ -1083,7 +1095,9 @@
     "cue": "was published yesterday",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Semantic Versioning 2.0.0 (spec source)",
@@ -1134,7 +1148,9 @@
     "cue": "exits non-zero when the pass rate falls below baseline",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Pro Git: Debugging with Git (book source)",
@@ -1190,7 +1206,9 @@
     "cue": "from Conventional Commits merged since v1.8.3",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Conventional Commits 1.0.0 (spec source)",
@@ -1616,7 +1634,9 @@
     "cue": "in the same session",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Best practices for Claude Code",
@@ -1666,7 +1686,9 @@
     "cue": "also fixes several unrelated bugs it noticed",
     "pattern": "buried-constraint",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Best practices for Claude Code",
@@ -1720,7 +1742,9 @@
     "cue": "including a known rounding quirk, stay exactly the same",
     "pattern": "sequence",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Best practices for Claude Code",
@@ -1821,7 +1845,9 @@
     "cue": "Every call site follows one of three syntactic shapes",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Best practices for Claude Code",

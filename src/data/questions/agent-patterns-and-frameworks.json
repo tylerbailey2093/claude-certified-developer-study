@@ -247,7 +247,9 @@
     "cue": "return an object validated against their own typed models",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Pydantic AI README",
@@ -297,7 +299,9 @@
     "cue": "re-raises any tool exception",
     "pattern": "wrong-place-mechanism",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Handle tool calls",
@@ -461,7 +465,9 @@
     "cue": "delegates the calculation to a subagent with the prompt",
     "pattern": "diagnosis",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Agent SDK subagents",

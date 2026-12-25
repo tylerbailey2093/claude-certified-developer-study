@@ -142,7 +142,9 @@
     "cue": "must hold every time",
     "pattern": "must-means-deterministic",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "How Claude remembers your project",
@@ -545,7 +547,7 @@
     ],
     "type": "multi",
     "select": 2,
-    "stem": "An agent's requests now fail with a 400 prompt is too long error, because input alone exceeds the model's context window. Most of that input is 60 tool definitions sent on every request and old tool results from earlier steps. Which two changes reduce the tokens counted against the window? Select two.",
+    "stem": "An agent's requests now fail with a 400 error saying 'prompt is too long', because input alone exceeds the model's context window. Most of that input is 60 tool definitions sent on every request and old tool results from earlier steps. Which two changes reduce the tokens counted against the window? Select two.",
     "options": [
       {
         "id": "a",

@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 test('exam: answers and flags survive reload; timeout grades the real answers', async ({ page }) => {
   await page.clock.install();
-  // seed chosen so the first three items take one answer (a half-answered pick-two counts as unanswered)
   await page.goto('exam/?seed=12347');
   await page.getByRole('button', { name: /Start/ }).first().click();
   await expect(page.getByText('Item 1 of 70')).toBeVisible();
@@ -10,6 +9,10 @@ test('exam: answers and flags survive reload; timeout grades the real answers', 
   // answer three items, flag one
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('a');
+    // pick-two and pick-three items count as answered only when complete
+    const need = Number(((await page.locator('article.q').textContent()) ?? '').match(/select (two|three)\b/i)?.[1]?.toLowerCase().replace('two', '2').replace('three', '3') ?? 1);
+    if (need >= 2) await page.keyboard.press('b');
+    if (need >= 3) await page.keyboard.press('c');
     if (i === 1) await page.keyboard.press('f');
     await page.keyboard.press('n');
   }

@@ -38,7 +38,9 @@
     "cue": "The conversation history sits at 190,000 tokens",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Context windows",
@@ -298,7 +300,9 @@
     "cue": "counts only the characters rendered in the UI",
     "pattern": "diagnosis",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Steering thinking and cost",
@@ -874,60 +878,6 @@
     "status": "active"
   },
   {
-    "id": "llm-fundamentals-011",
-    "objective": "llm-fundamentals",
-    "domain": 5,
-    "subskills": [
-      "llm.extended-thinking"
-    ],
-    "type": "single",
-    "select": 1,
-    "stem": "A team enables manual extended thinking on the Haiku tier for a contract-checking route. They set budget_tokens to 8,000 and max_tokens to 4,000, and every request returns a 400 validation error. What is the cause?",
-    "options": [
-      {
-        "id": "a",
-        "text": "budget_tokens must be below max_tokens, because thinking counts toward the max_tokens limit",
-        "why": "Correct. Thinking is part of the turn's output, so the budget has to leave room inside max_tokens for the answer."
-      },
-      {
-        "id": "b",
-        "text": "budget_tokens must be at least 16,000 on this tier before thinking can be enabled at all",
-        "why": "The documented minimum is 1,024 tokens; 16,000 is a suggested start for complex tasks, not a floor."
-      },
-      {
-        "id": "c",
-        "text": "The Haiku tier supports only adaptive thinking, so a manual budget is rejected outright",
-        "why": "Backwards: the Haiku model supports only manual budgets and is the tier that rejects adaptive thinking."
-      },
-      {
-        "id": "d",
-        "text": "max_tokens must be at least half the context window whenever thinking is enabled",
-        "why": "There is no such rule; the documented constraints are the 1,024 minimum and budget below max_tokens."
-      }
-    ],
-    "answer": [
-      "a"
-    ],
-    "explanation": "In manual mode, budget_tokens has a minimum of 1,024 and must be less than max_tokens, because thinking tokens count toward max_tokens (interleaved thinking is the exception). An 8,000 budget under a 4,000 cap cannot validate. The adaptive-only option is tempting but backwards: Haiku uses manual budgets and is the tier that rejects adaptive thinking.",
-    "cue": "budget_tokens to 8,000 and max_tokens to 4,000",
-    "pattern": "diagnosis",
-    "difficulty": 2,
-    "tags": [],
-    "sources": [
-      {
-        "label": "Extended thinking",
-        "url": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking"
-      },
-      {
-        "label": "Thinking",
-        "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
-      }
-    ],
-    "verified": "2026-10-06",
-    "author": "agent:q-llm-models",
-    "status": "active"
-  },
-  {
     "id": "llm-fundamentals-012",
     "objective": "llm-fundamentals",
     "domain": 5,
@@ -967,7 +917,9 @@
     "cue": "no single request may ever generate more than 10,000 output tokens",
     "pattern": "must-means-deterministic",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Extended thinking",
@@ -1137,7 +1089,9 @@
     "cue": "keeps max_tokens at 1,024, the value sized for its old short replies",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Steering thinking and cost",

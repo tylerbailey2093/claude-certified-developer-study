@@ -323,7 +323,9 @@
     "cue": "copied from a sessions example",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "API overview",
@@ -542,7 +544,9 @@
     "cue": "with curl rather than an SDK",
     "pattern": "wrong-place-mechanism",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Beta headers",
@@ -1199,7 +1203,9 @@
     "cue": "pointing the browser's native EventSource at the Messages API",
     "pattern": "wrong-place-mechanism",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "MDN: EventSource",
