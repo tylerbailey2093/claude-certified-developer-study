@@ -8,7 +8,7 @@
 // preferred and harder items are slightly over-weighted, because candidates
 // report the live exam is harder than practice material.
 import { DOMAINS, MOCK_COMPOSITION, MOCK_COMPOSITION_V11, V11_SKILLS, objectiveWeight, type GuideVersion } from '../blueprint';
-import { isExamEligible, isExamEligibleV11, isDrawable, isReserved, type Question } from './schema';
+import { MOCK_PRIORITY, isExamEligible, isExamEligibleV11, isDrawable, isReserved, type Question } from './schema';
 import { shuffle, type Rng } from './shuffle';
 
 const DIFFICULTY_WEIGHT: Record<number, number> = { 1: 0.7, 2: 1, 3: 1.3 };
@@ -89,7 +89,7 @@ export function drawExam(bank: Question[], opts: DrawOptions, total = 53, versio
   let multiCount = 0;
   const picked: Question[] = [];
 
-  const weightOf = (q: Question) => DIFFICULTY_WEIGHT[q.difficulty] * (seen.has(q.id) ? 1 : UNSEEN_BOOST);
+  const weightOf = (q: Question) => DIFFICULTY_WEIGHT[q.difficulty] * (seen.has(q.id) ? 1 : UNSEEN_BOOST * (q.tags.includes(MOCK_PRIORITY) ? 100 : 1));
 
   // Full exam: the blueprint's fixed composition. Shorter mocks: split the
   // total across domains with the same remainder-preserving allocation, so the

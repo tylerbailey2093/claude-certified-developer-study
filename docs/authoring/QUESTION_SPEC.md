@@ -90,3 +90,4 @@ Then answer every new item yourself from stem and options only, without looking 
 - `mock-reserve`: appears in full December 7 mocks only, and reaches practice once the learner has met it there. Keeps a mock a test of new material.
 - `practice-only`: useful drill that is thinner than the official samples or outside the December 7 guide. Never in a full December 7 mock.
 - Items with status `needs-rationale` are also left out of full December 7 mocks.
+- `mock-priority`: written at the length of the official samples (about 165 words with options). Drawn first within its topic in a full mock.

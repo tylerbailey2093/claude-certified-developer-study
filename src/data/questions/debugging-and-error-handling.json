@@ -863,5 +863,63 @@
     "verified": "2026-12-24",
     "author": "v11-review",
     "status": "active"
+  },
+  {
+    "id": "debugging-and-error-handling-long-01",
+    "objective": "debugging-and-error-handling",
+    "domain": 4,
+    "subskills": [
+      "dbg.traces",
+      "dbg.isolation"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "An accounts agent told a customer that they owe $18,240, but the ledger says $71,905. The trace shows five steps. First, the agent looked up the customer and got the right account. Second, it called list_invoices, which returned 50 invoices and has_more: true. Third, it added the 50 amounts correctly. Fourth, it checked for recent payments and found none, which is right. Fifth, it wrote a clear reply with the total. The tool's description says 'Lists the invoices for an account' and does not mention pages. Where did the run first go wrong, and what should change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At step five: the reply stated a total with no caveat, so tell the agent to express uncertainty in its answers",
+        "why": "A caveat might soften the error, but the total would still be wrong."
+      },
+      {
+        "id": "b",
+        "text": "At step three: the model did arithmetic, so move the addition into code where it can be done exactly",
+        "why": "Doing sums in code is good practice, but this sum was correct for the 50 invoices that the agent had."
+      },
+      {
+        "id": "c",
+        "text": "At step four: the payment check ran too late, so move it ahead of the invoice lookup in the agent's plan",
+        "why": "There were no recent payments to find, so the order of these two steps made no difference."
+      },
+      {
+        "id": "d",
+        "text": "At step two: the list was incomplete, so describe paging in the tool and have the loop fetch every page",
+        "why": "Correct. Everything after step two was done properly on partial data, so that is where the fix has to go."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Follow the trace to the first step whose output was not good enough for the next one. The flag has_more shows that some invoices were never fetched. Moving arithmetic into code is sound advice in general, which makes it the tempting answer here.",
+    "cue": "returned 50 invoices and has_more: true",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Handle tool calls",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+      },
+      {
+        "label": "Define tools",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

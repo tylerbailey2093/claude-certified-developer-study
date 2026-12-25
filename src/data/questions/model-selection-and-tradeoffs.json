@@ -506,5 +506,63 @@
     "verified": "2026-10-06",
     "author": "agent:q-llm-models",
     "status": "active"
+  },
+  {
+    "id": "model-selection-and-tradeoffs-long-01",
+    "objective": "model-selection-and-tradeoffs",
+    "domain": 5,
+    "subskills": [
+      "ms.tradeoffs",
+      "ms.tiers"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A travel insurer uses a mid-size model to assess claims, and wants lower cost without losing accuracy. On an evaluation set, a small model and the current one both score 97% on baggage and delay claims. On medical claims, the small model scores 78% and the current one 95%. Baggage and delay make up 80% of volume, and the form already records the claim type. The small model costs about a tenth as much per claim. Mistakes on medical claims are expensive to correct. Which approach fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep every claim on the current model, and lower its effort level until the cost target has been reached",
+        "why": "This might save something, but it leaves the larger saving unused and puts medical accuracy at risk as well."
+      },
+      {
+        "id": "b",
+        "text": "Move every claim to the small model, since its average across the whole set is still above 90%",
+        "why": "The average is about 93%, but it hides a fall from 95% to 78% on the claims where errors cost the most."
+      },
+      {
+        "id": "c",
+        "text": "Send every claim to the small model, and pass it to the current one when the small model says it is unsure",
+        "why": "This spends a call to learn what the form already says, and a model can be confidently wrong on medical claims."
+      },
+      {
+        "id": "d",
+        "text": "Send baggage and delay claims to the small model and medical claims to the current one, using the form field",
+        "why": "Correct. The form gives a free and reliable signal, so savings apply to 80% of claims and medical accuracy stays where it is."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Look at results by group, then at which signal separates the groups. Here the form does it with no extra model call. Escalating when the small model is unsure is a well-known pattern, and it suits cases where nothing tells the groups apart in advance.",
+    "cue": "the form already records the claim type",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Models overview",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+      },
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

@@ -443,5 +443,228 @@
     "verified": "2026-12-24",
     "author": "v11-review",
     "status": "active"
+  },
+  {
+    "id": "agent-construction-with-claude-long-01",
+    "objective": "agent-construction-with-claude",
+    "domain": 1,
+    "subskills": [
+      "ac.agent-sdk",
+      "ac.deployment"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A claims team runs an Agent SDK application on a container platform. An adjuster starts an investigation, the application saves the session ID in its database, and the adjuster comes back an hour later to continue. In testing on one laptop this worked every time. In production a request may land on any of eight containers, and about seven resumes in eight fail because no conversation is found, even though the logs show that the correct session ID was passed. Model, prompt and tools are identical in both environments. What should the team change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Attach a shared session store, so that any container can load the transcript that belongs to the session ID",
+        "why": "Correct. By default the SDK writes session files to the local disk of the machine that ran them, so an ID alone is not enough elsewhere."
+      },
+      {
+        "id": "b",
+        "text": "Resume from the same working directory that was used at the start, because the ID is looked up under that folder",
+        "why": "The folder can matter to where a session is stored, but the failures follow the number of containers, so the file is missing on that machine."
+      },
+      {
+        "id": "c",
+        "text": "Add the session ID to the system prompt, so that Claude can look up the earlier conversation when it resumes",
+        "why": "Claude cannot fetch a transcript from an ID; loading history is the job of the SDK and its storage."
+      },
+      {
+        "id": "d",
+        "text": "Turn on prompt caching with the one-hour duration, so that the earlier conversation is still held when work resumes",
+        "why": "The cache lowers the cost of repeated input; it does not store or restore a conversation."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "The clue is in the numbers: with eight containers, one request in eight finds the right disk. Session transcripts are local files unless a shared store is attached. Extending the cache is tempting because of the one-hour gap, but caching never supplies missing history.",
+    "cue": "a request may land on any of eight containers",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Agent SDK sessions",
+        "url": "https://code.claude.com/docs/en/agent-sdk/sessions"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
+  },
+  {
+    "id": "agent-construction-with-claude-long-02",
+    "objective": "agent-construction-with-claude",
+    "domain": 1,
+    "subskills": [
+      "ac.custom-loops"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A team wrote its own agent loop on the Messages API for a warehouse assistant. After each response, the loop looks for a text block; if it finds one, it shows the text to the user and ends the run. Supervisors report that the assistant often says something like 'I'll check the stock level now' and then stops. The logged responses for those runs contain a text block followed by a tool_use block, with stop_reason tool_use, and no later request is sent. Runs that begin with a tool_use block and no text work correctly. Which change fixes the loop?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Show the text to the user, then send a new user message that says 'continue' so that the assistant finishes the task",
+        "why": "The next request must answer the pending tool_use with a tool_result, so this message would be rejected."
+      },
+      {
+        "id": "b",
+        "text": "Decide whether to continue from stop_reason: run the requested tool and send its result back when it is tool_use",
+        "why": "Correct. A response can hold both text and a tool request, so the presence of text does not mean that the turn is finished."
+      },
+      {
+        "id": "c",
+        "text": "Tell Claude in the system prompt to call tools without writing any text first, so that the check for text stays valid",
+        "why": "This lowers how often it happens but leaves a loop that breaks whenever Claude adds a sentence before a tool call."
+      },
+      {
+        "id": "d",
+        "text": "Increase max_tokens, because the response is being cut off after the first sentence and before the work is complete",
+        "why": "A response that ran out of tokens would have stop_reason max_tokens; this one stopped to wait for a tool."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "The loop uses the wrong signal. Text and tool calls can arrive together, and stop_reason states what the application must do next. The prompt fix is tempting because it would make most runs pass, but the loop would still be wrong.",
+    "cue": "a text block followed by a tool_use block",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Handling stop reasons",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons"
+      },
+      {
+        "label": "Handle tool calls",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
+  },
+  {
+    "id": "agent-construction-with-claude-long-03",
+    "objective": "agent-construction-with-claude",
+    "domain": 1,
+    "subskills": [
+      "ac.hooks",
+      "ac.agent-sdk"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A documentation agent built on the Agent SDK edits help articles with the Edit and Write tools. Every changed article must be run through a link checker before the pull request opens, and the checker's findings should reach the agent so that it can repair broken links in the same run. The system prompt asks for this in capital letters. Last month the checker ran on 188 of 200 edited files; the 12 misses were all late in long runs. The checker takes under a second per file. Which design meets the requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A run_link_checker tool with a detailed description, plus a reminder in the prompt every ten turns",
+        "why": "Better reminders raise the rate above 188 in 200, but the agent still chooses whether to call the tool."
+      },
+      {
+        "id": "b",
+        "text": "A PreToolUse hook that matches Edit and Write, and runs the checker on the file before the change is made",
+        "why": "The hook would run each time, but at that point the new links have not been written yet."
+      },
+      {
+        "id": "c",
+        "text": "A step in the CI pipeline that runs the checker on the pull request and blocks the merge if a link is broken",
+        "why": "This enforces the check, but too late: it runs after the pull request opens and its findings do not reach the run."
+      },
+      {
+        "id": "d",
+        "text": "A PostToolUse hook that matches Edit and Write, runs the checker, and returns its findings to the agent",
+        "why": "Correct. The hook fires on every matching edit whatever the model remembers, and its output reaches the agent in time to fix the links."
+      }
+    ],
+    "answer": [
+      "d"
+    ],
+    "explanation": "Three requirements apply at once: every edit, before the pull request, and with findings returned to the agent. The CI check is deterministic and worth having, which makes it tempting, but it misses the other two.",
+    "cue": "188 of 200 edited files",
+    "pattern": "must-means-deterministic",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Agent SDK hooks",
+        "url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+      },
+      {
+        "label": "Hooks reference",
+        "url": "https://code.claude.com/docs/en/hooks"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
+  },
+  {
+    "id": "agent-construction-with-claude-long-04",
+    "objective": "agent-construction-with-claude",
+    "domain": 1,
+    "subskills": [
+      "ac.agent-sdk",
+      "ac.custom-loops"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A nightly job uses the Agent SDK to reconcile supplier accounts, with max_turns set to 40. It writes the text of the last message to a report and marks the account as reconciled. Finance finds 11 accounts marked as reconciled that have no summary in the report. For all 11, the log shows a final result with subtype error_max_turns after 40 turns. The job's error handler logged a message and moved on. Accounts that finished normally used between 12 and 31 turns. The job must not mark unfinished work as done. What should the team change first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise max_turns to 80, since the normal range shows that some accounts need more than 40 turns",
+        "why": "More turns may help some accounts, but any that reach the new limit would again be marked as done."
+      },
+      {
+        "id": "b",
+        "text": "Remove max_turns, so that each account has as many turns as it needs to reach a final summary",
+        "why": "The runs might finish, but without a limit one stuck account could loop at length, and the job would still not check outcomes."
+      },
+      {
+        "id": "c",
+        "text": "Check the result's subtype, and mark an account as reconciled only when the run reports success",
+        "why": "Correct. The subtype says how the run ended, and the job never reads it before marking the account."
+      },
+      {
+        "id": "d",
+        "text": "Retry the run up to three times whenever the SDK reports an error, and keep the rest of the job the same",
+        "why": "A retry has the same 40-turn limit, and the job would still mark an account as done when the last attempt does not finish."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "A run that stops at its limit has ended, but it has not succeeded. The result message says which of the two happened, and the job ignores it. Raising the limit may be a sensible second step once unfinished work is reported honestly.",
+    "cue": "a final result with subtype error_max_turns",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Agent SDK agent loop",
+        "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

@@ -1909,5 +1909,59 @@
     "verified": "2026-10-06",
     "author": "agent:q-swe",
     "status": "active"
+  },
+  {
+    "id": "software-engineering-foundations-long-01",
+    "objective": "software-engineering-foundations",
+    "domain": 2,
+    "subskills": [
+      "swe.sdlc",
+      "swe.vcs"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A support team released three changes in one deployment: a new model version, a rewritten system prompt, and a shorter description for the refund tool. Each change had been tested alone against the regression suite, and each had passed at 94% or higher. Two days after release, the live pass rate on sampled tickets is 83%, and most failures are refund cases handled without calling the tool. The previous release scored 95% on the same sampling. The team needs to restore quality today and learn which change is responsible. What is the best course?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Roll back the release, run the suite on the three changes together and in pairs, and release them one at a time",
+        "why": "Correct. Rollback restores quality now, and testing combinations finds an interaction that the separate tests could not show."
+      },
+      {
+        "id": "b",
+        "text": "Keep the release and add refund examples to the system prompt until the live pass rate returns to 95%",
+        "why": "This adds a fourth change to a system that is already failing, and users wait while the wording is tuned."
+      },
+      {
+        "id": "c",
+        "text": "Restore the longer refund tool description in production, since the failures are refund cases that skip the tool",
+        "why": "It is a fair guess, but it is untested, and the model or prompt change may be what made the shorter text fail."
+      },
+      {
+        "id": "d",
+        "text": "Rerun the three separate tests with more cases, since a larger sample would show which change scores below 94%",
+        "why": "Each change passed alone, so larger separate tests would still miss a fault that needs two of them together."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "Two goals need two steps: recover first, then isolate. Changes that pass alone can fail together, so the combination has to be tested. Reverting only the tool description is tempting because it matches the symptom, but it is a guess made in production.",
+    "cue": "three changes in one deployment",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

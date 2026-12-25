@@ -361,5 +361,63 @@
     "verified": "2026-12-24",
     "author": "v11-review",
     "status": "active"
+  },
+  {
+    "id": "prompt-engineering-long-01",
+    "objective": "prompt-engineering",
+    "domain": 6,
+    "subskills": [
+      "pe.clarity",
+      "pe.iterative"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A property manager uses Claude to mark tenant messages as urgent or routine. The prompt says 'Mark a message as urgent if it needs quick attention.' On 300 labeled messages, Claude matches the label 72% of the time. A developer has tried a larger model, a higher effort level and five more examples, and each moved the result by less than two points. Then two staff members labeled the same 300 messages independently, and agreed with each other on only 71%. What should the developer do next?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fine-tune a model on the 300 labeled messages, so that it learns how the staff judge urgency in practice",
+        "why": "The labels disagree with each other, so training on them would teach the same inconsistency."
+      },
+      {
+        "id": "b",
+        "text": "Collect 1,000 more labels from the same staff, since 300 messages are too few to measure a small improvement",
+        "why": "More labels made with the same vague definition would add more disagreement and not a clearer target."
+      },
+      {
+        "id": "c",
+        "text": "Agree with staff on concrete criteria for urgent, relabel the messages, and put the same criteria in the prompt",
+        "why": "Correct. People do not agree on what the word means, so neither the labels nor the prompt gives a clear target yet."
+      },
+      {
+        "id": "d",
+        "text": "Accept 72% as the ceiling for this task, since Claude already agrees with the labels as often as people do",
+        "why": "It is the ceiling for this definition only; a clearer one can raise agreement for both people and Claude."
+      }
+    ],
+    "answer": [
+      "c"
+    ],
+    "explanation": "When people applying the instruction disagree as often as the model does, the instruction is the problem. Defining the term fixes the prompt and the measurement together. Calling 72% the ceiling is tempting because the comparison looks fair, but the definition can be changed.",
+    "cue": "agreed with each other on only 71%",
+    "pattern": "diagnosis",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      },
+      {
+        "label": "Prompting best practices",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]

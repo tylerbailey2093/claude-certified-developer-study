@@ -90,6 +90,8 @@ export function isExamEligible(q: Question): boolean {
 
 /** Kept out of practice until it has been met in a full mock, so a mock tests new material. */
 export const RESERVE = 'mock-reserve';
+/** Written at the length of the official samples. Drawn first in a full mock. */
+export const MOCK_PRIORITY = 'mock-priority';
 /** Useful drill, but thinner than the official samples or outside the December 7 guide. */
 export const PRACTICE_ONLY = 'practice-only';
 

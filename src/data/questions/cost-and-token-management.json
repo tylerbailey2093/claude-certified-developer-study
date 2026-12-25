@@ -701,5 +701,63 @@
     "verified": "2026-12-24",
     "author": "v11-review",
     "status": "active"
+  },
+  {
+    "id": "cost-and-token-management-long-01",
+    "objective": "cost-and-token-management",
+    "domain": 5,
+    "subskills": [
+      "cost.modeling",
+      "cost.tracking"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A product team must cut the cost of its writing assistant by a third. Per request, usage logs show 9,000 tokens read from cache, 1,200 uncached input tokens, and an average of 1,800 output tokens. The model costs $2 per million input tokens, $0.10 per million cache reads, and $10 per million output tokens. Users read replies as they appear, so requests cannot wait. In a test, reviewers rated replies of about 900 tokens as good as the longer ones. Which change should come first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shorten the cached instructions from 9,000 to 4,500 tokens, since they are the largest part of each request",
+        "why": "They are the most tokens but little of the cost: halving them saves about 2%."
+      },
+      {
+        "id": "b",
+        "text": "Ask for replies of about 900 tokens and confirm quality on the evaluation set, since output is most of the cost",
+        "why": "Correct. Output costs about $0.018 of a $0.021 request, so halving it saves more than 40%, and the test suggests that quality holds."
+      },
+      {
+        "id": "c",
+        "text": "Extend caching to the remaining 1,200 input tokens, since they cost twenty times as much as tokens that are read from cache",
+        "why": "The rate gap is real, but those tokens cost about $0.0024 per request, so removing all of it saves roughly 11%."
+      },
+      {
+        "id": "d",
+        "text": "Move the requests to the Message Batches API, which would halve the price of both input and output tokens",
+        "why": "The discount would be large enough, but users read replies as they are written and batches do not run in real time."
+      }
+    ],
+    "answer": [
+      "b"
+    ],
+    "explanation": "Work out the cost of each part before choosing. Output is about 85% of the bill even though it is a small share of the tokens. Batching is the only other option big enough, and the real-time requirement rules it out.",
+    "cue": "an average of 1,800 output tokens",
+    "pattern": "tradeoff",
+    "difficulty": 3,
+    "tags": [
+      "mock-priority",
+      "mock-reserve"
+    ],
+    "sources": [
+      {
+        "label": "Pricing",
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+      },
+      {
+        "label": "Prompt caching",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      }
+    ],
+    "verified": "2026-12-25",
+    "author": "long-form",
+    "status": "active"
   }
 ]
