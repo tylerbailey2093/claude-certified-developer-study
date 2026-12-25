@@ -33,6 +33,8 @@ function toast(text: string, action?: { label: string; run: () => void }) {
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const wb = new Workbox(`${base}sw.js`, { scope: base });
   let pending = false;
+  let touched = false;
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => (touched = true), { once: true, passive: true });
 
   const offerUpdate = () => {
     const exam = Store.activeExam();
@@ -40,16 +42,17 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       pending = true; // ask again once the exam ends
       return;
     }
-    toast('A new version of the study site is ready.', {
-      label: 'Reload',
-      run: () => {
-        wb.addEventListener('controlling', () => location.reload());
-        wb.messageSkipWaiting();
-      },
-    });
+    const apply = () => {
+      wb.addEventListener('controlling', () => location.reload());
+      wb.messageSkipWaiting();
+    };
+    // Just opened and nothing touched yet: update now, so nobody studies from
+    // an old copy. Otherwise ask, so a reload never interrupts work.
+    if (!touched && performance.now() < 15_000) return apply();
+    toast('A new version of the study site is ready.', { label: 'Reload', run: apply });
   };
 
-  wb.addEventListener('waiting', offerUpdate);
+  wb.addEventListener('waiting', () => offerUpdate());
   wb.addEventListener('activated', (e) => {
     if (!e.isUpdate && !e.isExternal) {
       // First install: everything is now cached for offline use.

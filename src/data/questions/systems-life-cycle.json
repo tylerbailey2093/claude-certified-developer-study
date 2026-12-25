@@ -96,7 +96,9 @@
     "cue": "sign-off from a change advisory board before any modification reaches production",
     "pattern": "buried-constraint",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "GitHub: What is the SDLC?",
@@ -266,7 +268,9 @@
     "cue": "wants the failures to stop recurring rather than be handled faster",
     "pattern": "diagnosis",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "SRE keeps digging to prevent problems",
@@ -379,7 +383,9 @@
     "cue": "each phase needs the contracting officer's formal sign-off before the next one begins",
     "pattern": "buried-constraint",
     "difficulty": 1,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "GitHub: What is the SDLC?",
@@ -605,7 +611,9 @@
     "cue": "any production change that alters what users experience",
     "pattern": "buried-constraint",
     "difficulty": 3,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "GitHub: What is the SDLC?",

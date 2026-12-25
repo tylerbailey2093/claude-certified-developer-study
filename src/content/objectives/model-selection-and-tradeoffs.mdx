@@ -15,10 +15,10 @@ scope:
   - "quality/latency/cost tradeoffs"
   - "breaking behavior changes across model releases"
 traps:
-  - name: "Haiku is differently shaped, not just cheaper"
-    looksRight: "The tiers form a smooth gradient, so Haiku must accept the same thinking and effort controls with a smaller range."
-    failsBecause: "Claude Haiku 4.5 supports only extended thinking with budget_tokens. Sending adaptive thinking returns a 400 and it has no effort parameter. Moving between Haiku and Sonnet changes the request shape, not just the price."
-    cue: "Stem asks to 'lower effort' or 'enable adaptive thinking' on a Haiku route."
+  - name: "Request shape can differ by model, not just price"
+    looksRight: "The tiers form a smooth gradient, so every model must accept the same thinking and effort controls."
+    failsBecause: "Check the exact model. Claude Haiku 5.5 takes adaptive thinking and effort, but Claude Haiku 4.5 supports only extended thinking with budget_tokens. Sending adaptive thinking returns a 400 and it has no effort parameter. A model change can change the request shape, not just the price."
+    cue: "Stem asks to 'lower effort' or 'enable adaptive thinking' on a Haiku 4.5 route."
   - name: "Effort tuning preserves evaluated behaviour; a model swap invalidates every eval"
     looksRight: "Changing effort and changing the model string are both knobs that trade quality for cost."
     failsBecause: "Effort changes how much the same model reasons. A different model has different weights, failure modes, tokenizer and defaults, so every eval result was measured on something else."
@@ -97,13 +97,13 @@ Thinking controls are not uniform across tiers, and that is the testable part:
 | Sonnet 4.6, Opus 4.6 | Supported, set explicitly | Deprecated, still works | Supported |
 | Opus 4.7 and later, Sonnet 5 and later, Fable | Supported (on by default from Opus 5 and Sonnet 5) | 400 error | Supported, five levels |
 
-[Certain, thinking and effort pages] Haiku is the trap: it is not a small Sonnet. You cannot "turn effort down" on it, and adaptive thinking fails outright. Opus 4.5 is the one extended-thinking-only model that also takes effort.
+[Certain, thinking and effort pages] Haiku 4.5 is the trap: you cannot "turn effort down" on it, and adaptive thinking fails outright. Haiku 5.5, the current Haiku, accepts both. Opus 4.5 is the one extended-thinking-only model that also takes effort.
 
 <PostGuide title="Post-guide detail: thinking defaults on the newest models">
 Opus 5.5 and Fable models run adaptive thinking always; `disabled` is a 400. Sonnet 5.5 rejects `disabled` and uses `thinking: {"type": "between_tools"}` as its lowest setting. Opus 5.5 defaults to `medium` effort while most models default to `high`. [Certain on the thinking and effort pages today.]
 </PostGuide>
 
-**Exam angle:** "mixed difficulty, let the model decide how much to reason" requires an adaptive-capable tier. A stem pairing Haiku with effort or adaptive thinking is describing a request that fails.
+**Exam angle:** "mixed difficulty, let the model decide how much to reason" requires an adaptive-capable tier. Read which model the stem names: Haiku 4.5 rejects effort and adaptive thinking, while the current Haiku 5.5 accepts both.
 
 ### Quality, latency and cost tradeoffs
 
@@ -179,7 +179,7 @@ How to migrate safely:
 |---|---|---|
 | Millions of short routing calls, sub-second budget, evals pass on the small model | Haiku | Sonnet or Opus add cost and latency the task does not need |
 | Route already passes evals; cost must drop | Lower effort on the same model | A tier swap invalidates the evals |
-| "Lower the effort" on a Haiku 4.5 route | Not possible: use `budget_tokens` or move to Sonnet | Haiku has no effort parameter |
+| "Lower the effort" on a Haiku 4.5 route | Not possible: use `budget_tokens` or move to Sonnet | Haiku 4.5 has no effort parameter; Haiku 5.5 does |
 | Hard multistep agentic task; feasibility unproven | Start capability-first on Opus, optimise down | Starting cheap cannot tell a capability gap from a prompt problem |
 | Per-token prices plus a failure rate and human review cost | Compare cost per completed task | Lowest price per MTok ignores escalation and review |
 | New model ID, previously valid requests now return 400 | Fix request shapes per the migration guide, then re-run evals | Retrying a 400 never succeeds |
@@ -214,7 +214,7 @@ Replace the prefill with structured outputs (`output_config.format` with the cla
 
 ## Code
 
-**Cost per completed task, measured.** Count input under each model's tokenizer, run one request to read real output and thinking tokens, and price with `facts.json` rates. Haiku takes no effort parameter.
+**Cost per completed task, measured.** Count input under each model's tokenizer, run one request to read real output and thinking tokens, and price with `facts.json` rates. Haiku 4.5 takes no effort parameter; Haiku 5.5 does.
 
 ```python
 import anthropic

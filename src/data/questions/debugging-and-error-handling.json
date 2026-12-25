@@ -249,7 +249,9 @@
     "cue": "an error event whose type is overloaded_error",
     "pattern": "diagnosis",
     "difficulty": 2,
-    "tags": [],
+    "tags": [
+      "practice-only"
+    ],
     "sources": [
       {
         "label": "Streaming Messages",
@@ -493,7 +495,7 @@
     ],
     "type": "multi",
     "select": 2,
-    "stem": "After a Tuesday deploy, a chat service's per-call logs show cache_read_input_tokens falling to zero on every call. The same logs show input_tokens growing every turn until long sessions fail with an invalid_request_error saying the prompt is too long. Which two root causes do these traces point to? Select two.",
+    "stem": "After a Tuesday deploy, a chat service's per-call logs show cache_read_input_tokens falling to zero on every call. The same logs show input_tokens growing every turn until long sessions fail with an invalid_request_error saying 'prompt is too long'. Which two root causes do these traces point to? Select two.",
     "options": [
       {
         "id": "a",

@@ -110,6 +110,11 @@ for (const q of bank) {
     if (!new RegExp(`select ${selectWord}\\b`, 'i').test(stem)) add(q, 'select-n', `multi item must say "Select ${selectWord}." in the stem`);
   } else if (/\bselect (two|three)\b/i.test(stem)) add(q, 'select-n', 'single item says "select two/three"');
   if (!/\?\s*$/.test(stem) && !/select (two|three)\.?\s*$/i.test(stem)) add(q, 'stem-end', 'stem must end with "?" or "Select two."');
+  // Whatever its status, an item must actually ask something: the text before
+  // any "Select two." has to end in a question. A reader once got a scenario
+  // followed straight by the options.
+  const ask = stem.replace(/\(?select (two|three)\.?\)?\s*$/i, '').trim();
+  if (!ask.endsWith('?')) findings.push({ id: q.id, file: q._file, rule: 'no-question', msg: 'stem never asks a question', level: 'error' });
   const sentences = stem.split(/(?<=[.?!])\s+(?=[A-Z])/).length;
   if (sentences < 2 || sentences > 5) add(q, 'stem-length', `${sentences} sentence(s); style is 2-4`, false);
 

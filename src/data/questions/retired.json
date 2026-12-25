@@ -1074,5 +1074,240 @@
     "sources": [],
     "author": "v1-new",
     "status": "retired"
+  },
+  {
+    "id": "new-model-selection-and-tradeoffs-01",
+    "objective": "model-selection-and-tradeoffs",
+    "domain": 5,
+    "subskills": [
+      "ms.adaptive",
+      "ms.tiers"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A contract-comparison workflow runs on a Sonnet model at high effort, and its release evals were all tuned against that configuration. To cut latency, an engineer proposes moving it to the Haiku tier at low effort, expecting similar quality. What is the main problem with the proposal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The Haiku tier has no effort parameter at all, and a tier swap voids evals tuned on Sonnet",
+        "why": "Correct. Haiku is differently shaped, not just cheaper, and any model change invalidates evaluated behaviour."
+      },
+      {
+        "id": "b",
+        "text": "The Haiku tier requires adaptive thinking to be enabled before any effort level takes effect",
+        "why": "Backwards: the Haiku model rejects adaptive thinking and supports thinking only through manual budgets."
+      },
+      {
+        "id": "c",
+        "text": "Low effort disables thinking on every tier, so quality would drop whichever model is used",
+        "why": "Effort is a behavioural signal; at low effort Claude still thinks on sufficiently difficult problems."
+      },
+      {
+        "id": "d",
+        "text": "The Haiku tier has a lower output ceiling, so comparison reports would be cut off at length",
+        "why": "Its maximum output is lower than Sonnet's but ample for reports like these; it is not the main problem."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "Haiku is differently shaped, not just cheaper: it takes thinking only through manual budgets and has no effort parameter, so 'Haiku at low effort' is not a valid request. Even setting that aside, a tier swap changes the model the evals measured. The better first move for latency is lowering effort on the current Sonnet model and re-running the suite.",
+    "cue": "moving it to the Haiku tier at low effort",
+    "pattern": "buried-constraint",
+    "difficulty": 3,
+    "tags": [
+      "retired:Outdated. The current Haiku supports effort and adaptive thinking."
+    ],
+    "sources": [
+      {
+        "label": "Models overview",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+      },
+      {
+        "label": "Thinking",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+      },
+      {
+        "label": "Effort",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+      }
+    ],
+    "verified": "2026-10-06",
+    "author": "agent:q-llm-models",
+    "status": "retired"
+  },
+  {
+    "id": "model-selection-and-tradeoffs-003",
+    "objective": "model-selection-and-tradeoffs",
+    "domain": 5,
+    "subskills": [
+      "ms.adaptive"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "Product wants a support bot's reasoning depth to scale with question difficulty. The bot runs on the Haiku tier with manual thinking at a fixed budget, so an engineer replaces that block with thinking type adaptive and ships the change. What is the most likely result, and the right fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Requests fail with a 400; move the route to a tier that supports adaptive thinking and re-run evals",
+        "why": "Correct. The Haiku model rejects adaptive thinking, so scaling reasoning means a model change gated by evals."
+      },
+      {
+        "id": "b",
+        "text": "Requests succeed, but the tier ignores the adaptive setting and keeps thinking at the old budget",
+        "why": "Unsupported request shapes fail validation with a 400; they are not silently downgraded."
+      },
+      {
+        "id": "c",
+        "text": "Requests fail until effort is also set, since adaptive thinking on this tier needs an effort level",
+        "why": "The Haiku model has no effort parameter, so adding one would introduce a second invalid field."
+      },
+      {
+        "id": "d",
+        "text": "Requests succeed and thinking now scales per request, since every current tier supports adaptive mode",
+        "why": "Adaptive thinking is not universal: the Haiku model supports only manual extended thinking."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "Adaptive thinking is not supported on every tier: the Haiku model takes thinking only through manual budget_tokens and returns a 400 for adaptive. Scaling reasoning with difficulty therefore means moving the route to a tier that supports adaptive thinking, which is a model change that needs evals. The silently-ignored option is tempting, but unsupported request shapes fail validation rather than degrading quietly.",
+    "cue": "The bot runs on the Haiku tier with manual thinking",
+    "pattern": "buried-constraint",
+    "difficulty": 3,
+    "tags": [
+      "retired:Outdated. The current Haiku supports effort and adaptive thinking."
+    ],
+    "sources": [
+      {
+        "label": "Thinking",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+      }
+    ],
+    "verified": "2026-10-06",
+    "author": "agent:q-llm-models",
+    "status": "retired"
+  },
+  {
+    "id": "model-selection-and-tradeoffs-004",
+    "objective": "model-selection-and-tradeoffs",
+    "domain": 5,
+    "subskills": [
+      "ms.adaptive"
+    ],
+    "type": "multi",
+    "select": 2,
+    "stem": "A platform team is writing a routing library that attaches thinking settings to requests for Haiku, Sonnet and Opus routes. The library must never send a request shape that a tier rejects. Which two rules should it encode? Select two.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Omit the effort parameter on Haiku routes, because that tier does not support it",
+        "why": "Correct. The models overview lists effort as not supported on the Haiku model."
+      },
+      {
+        "id": "b",
+        "text": "On Haiku routes, request thinking with type enabled and a budget_tokens value of at least 1,024",
+        "why": "Correct. Manual extended thinking is the Haiku model's only thinking mode, with a 1,024-token minimum budget."
+      },
+      {
+        "id": "c",
+        "text": "Send thinking type adaptive on every route, because all current tiers accept it",
+        "why": "The Haiku model returns a 400 for adaptive thinking, so this shape fails on one tier."
+      },
+      {
+        "id": "d",
+        "text": "Map effort by tier, sending low for Haiku, medium for Sonnet and high for Opus",
+        "why": "Looks like sensible tuning, but sending any effort value to Haiku is a shape that tier does not support."
+      },
+      {
+        "id": "e",
+        "text": "Use budget_tokens on every route, so one request shape works for all three tiers",
+        "why": "Manual budgets are deprecated on the 4.6 models and rejected on later ones, so one shared shape is not valid."
+      }
+    ],
+    "answer": [
+      "a",
+      "b"
+    ],
+    "explanation": "Thinking controls are not uniform across tiers: the Haiku model has no effort parameter and supports thinking only through manual budgets (minimum 1,024, below max_tokens), while current Sonnet and Opus models use adaptive thinking and effort. A single shared shape cannot be valid everywhere. Mapping effort by tier is tempting because it looks like sensible tuning, but sending effort to Haiku is exactly the unsupported shape.",
+    "cue": "must never send a request shape that a tier rejects",
+    "pattern": "must-means-deterministic",
+    "difficulty": 3,
+    "tags": [
+      "retired:Outdated. The current Haiku supports effort and adaptive thinking."
+    ],
+    "sources": [
+      {
+        "label": "Thinking",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+      },
+      {
+        "label": "Models overview",
+        "url": "https://platform.claude.com/docs/en/about-claude/models/overview"
+      },
+      {
+        "label": "Extended thinking",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking"
+      }
+    ],
+    "verified": "2026-10-06",
+    "author": "agent:q-llm-models",
+    "status": "retired"
+  },
+  {
+    "id": "llm-fundamentals-011",
+    "objective": "llm-fundamentals",
+    "domain": 5,
+    "subskills": [
+      "llm.extended-thinking"
+    ],
+    "type": "single",
+    "select": 1,
+    "stem": "A team enables manual extended thinking on the Haiku tier for a contract-checking route. They set budget_tokens to 8,000 and max_tokens to 4,000, and every request returns a 400 validation error. What is the cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "budget_tokens must be below max_tokens, because thinking counts toward the max_tokens limit",
+        "why": "Correct. Thinking is part of the turn's output, so the budget has to leave room inside max_tokens for the answer."
+      },
+      {
+        "id": "b",
+        "text": "budget_tokens must be at least 16,000 on this tier before thinking can be enabled at all",
+        "why": "The documented minimum is 1,024 tokens; 16,000 is a suggested start for complex tasks, not a floor."
+      },
+      {
+        "id": "c",
+        "text": "The Haiku tier supports only adaptive thinking, so a manual budget is rejected outright",
+        "why": "Backwards: the Haiku model supports only manual budgets and is the tier that rejects adaptive thinking."
+      },
+      {
+        "id": "d",
+        "text": "max_tokens must be at least half the context window whenever thinking is enabled",
+        "why": "There is no such rule; the documented constraints are the 1,024 minimum and budget below max_tokens."
+      }
+    ],
+    "answer": [
+      "a"
+    ],
+    "explanation": "In manual mode, budget_tokens has a minimum of 1,024 and must be less than max_tokens, because thinking tokens count toward max_tokens (interleaved thinking is the exception). An 8,000 budget under a 4,000 cap cannot validate. The adaptive-only option is tempting but backwards: Haiku uses manual budgets and is the tier that rejects adaptive thinking.",
+    "cue": "budget_tokens to 8,000 and max_tokens to 4,000",
+    "pattern": "diagnosis",
+    "difficulty": 2,
+    "tags": [
+      "retired:Outdated. The current Haiku supports effort and adaptive thinking."
+    ],
+    "sources": [
+      {
+        "label": "Extended thinking",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking"
+      },
+      {
+        "label": "Thinking",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/thinking"
+      }
+    ],
+    "verified": "2026-10-06",
+    "author": "agent:q-llm-models",
+    "status": "retired"
   }
 ]
